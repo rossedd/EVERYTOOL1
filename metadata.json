@@ -1,0 +1,10 @@
+{
+  "name": "EVERYTOOL",
+  "description": "Todas las herramientas que necesitas, en una sola aplicación. Tu caja de herramientas digital gratuita.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
