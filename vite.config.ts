@@ -5,6 +5,7 @@ import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import {
+  buildSitemapXml,
   getAllPublicRoutes,
   getRouteSeoMeta,
   getTabPath,
@@ -75,53 +76,6 @@ function buildRouteHtml(
   return html.replace('</head>', `    ${headTags.join('\n    ')}\n  </head>`);
 }
 
-function buildSitemapXml(siteOrigin: string): string {
-  const routes = getAllPublicRoutes();
-  const lastmod = new Date().toISOString().split('T')[0];
-
-  const urlEntries = routes.map((route) => {
-    const meta = getRouteSeoMeta(
-      {
-        lang: route.lang,
-        tab: route.tab,
-        category: route.category,
-        toolId: route.toolId,
-      },
-      siteOrigin
-    );
-    const loc = `${siteOrigin}${route.path}`;
-    const esHref = `${siteOrigin}${meta.esPath}`;
-    const enHref = `${siteOrigin}${meta.enPath}`;
-    const priority = route.toolId
-      ? '0.8'
-      : route.category !== 'all'
-      ? '0.85'
-      : route.path === '/' || route.path === '/en/'
-      ? '1.0'
-      : '0.9';
-
-    return [
-      '  <url>',
-      `    <loc>${escapeHtmlAttr(loc)}</loc>`,
-      `    <lastmod>${lastmod}</lastmod>`,
-      '    <changefreq>weekly</changefreq>',
-      `    <priority>${priority}</priority>`,
-      `    <xhtml:link rel="alternate" hreflang="es" href="${escapeHtmlAttr(esHref)}" />`,
-      `    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtmlAttr(enHref)}" />`,
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(esHref)}" />`,
-      '  </url>',
-    ].join('\n');
-  });
-
-  return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
-    ...urlEntries,
-    '</urlset>',
-    '',
-  ].join('\n');
-}
-
 function seoStaticRoutesPlugin(): Plugin {
   return {
     name: 'everytool-seo-prerender-and-sitemap',
@@ -135,7 +89,9 @@ function seoStaticRoutesPlugin(): Plugin {
       const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
       const envUrl = process.env.VITE_SITE_URL || process.env.APP_URL || '';
       const rawOrigin =
-        envUrl && !envUrl.includes('ais-dev-') ? envUrl : 'https://everytool.app';
+        envUrl && !envUrl.includes('ais-dev-')
+          ? envUrl
+          : 'https://everytool1.rossed-art.workers.dev';
       const siteOrigin = rawOrigin.replace(/\/+$/, '');
 
       // 1. Pre-render every public indexable route into dist/<route>/index.html

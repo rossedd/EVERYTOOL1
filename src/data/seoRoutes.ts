@@ -1209,3 +1209,59 @@ export function getAllPublicRoutes(): PublicStaticRoute[] {
 
   return routes;
 }
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+export function buildSitemapXml(siteOrigin: string, lastmod = new Date().toISOString().split('T')[0]): string {
+  const cleanOrigin = siteOrigin.replace(/\/+$/, '');
+  const routes = getAllPublicRoutes();
+
+  const urlEntries = routes.map((route) => {
+    const meta = getRouteSeoMeta(
+      {
+        lang: route.lang,
+        tab: route.tab,
+        category: route.category,
+        toolId: route.toolId,
+      },
+      cleanOrigin
+    );
+    const loc = `${cleanOrigin}${route.path}`;
+    const esHref = `${cleanOrigin}${meta.esPath}`;
+    const enHref = `${cleanOrigin}${meta.enPath}`;
+    const priority = route.toolId
+      ? '0.8'
+      : route.category !== 'all'
+      ? '0.85'
+      : route.path === '/' || route.path === '/en/'
+      ? '1.0'
+      : '0.9';
+
+    return [
+      '  <url>',
+      `    <loc>${escapeXml(loc)}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      '    <changefreq>weekly</changefreq>',
+      `    <priority>${priority}</priority>`,
+      `    <xhtml:link rel="alternate" hreflang="es" href="${escapeXml(esHref)}" />`,
+      `    <xhtml:link rel="alternate" hreflang="en" href="${escapeXml(enHref)}" />`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(esHref)}" />`,
+      '  </url>',
+    ].join('\n');
+  });
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...urlEntries,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
