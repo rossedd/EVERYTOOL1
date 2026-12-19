@@ -218,9 +218,9 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
   if (toolId === 'text-random') {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+            <div className="flex gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
               {(
                 [
                   { id: 'es', label: 'Español' },
@@ -234,8 +234,8 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
                   onClick={() => setGenStyle(item.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium min-h-[36px] ${
                     genStyle === item.id
-                      ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                      : 'text-slate-500 dark:text-slate-300'
+                      ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                      : 'text-[#626477] dark:text-[#C4C4D0]'
                   }`}
                 >
                   {item.label}
@@ -244,7 +244,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-600 dark:text-slate-400">
+              <span className="text-xs text-[#626477] dark:text-[#C4C4D0]">
                 {lang === 'es' ? 'Párrafos:' : 'Paragraphs:'}
               </span>
               <input
@@ -253,7 +253,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
                 max={12}
                 value={paraCount}
                 onChange={(e) => setParaCount(Math.max(1, Math.min(12, Number(e.target.value) || 1)))}
-                className="w-16 min-h-[40px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-2.5 text-sm text-center tabular-nums text-[#263653] dark:text-white"
+                className="w-16 min-h-[40px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-2.5 text-sm text-center tabular-nums text-[#242336] dark:text-white"
               />
             </div>
           </div>
@@ -261,7 +261,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           <button
             type="button"
             onClick={generateRandom}
-            className="w-full min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold transition-colors"
+            className="w-full min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold transition-colors"
           >
             {lang === 'es' ? 'Generar texto' : 'Generate text'}
           </button>
@@ -271,14 +271,14 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           value={generatedText}
           onChange={(e) => setGeneratedText(e.target.value)}
           rows={9}
-          className="w-full rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 text-sm leading-relaxed text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+          className="w-full rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 text-sm leading-relaxed text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
         />
 
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => handleCopy(generatedText)}
-            className="flex-1 min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             <span>{copied ? t.copied : t.copy}</span>
@@ -286,17 +286,17 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           <button
             type="button"
             onClick={() =>
-              downloadBlob(new Blob([generatedText], { type: 'text/plain;charset=utf-8' }), 'everytool-text.txt')
+              downloadBlob(new Blob([generatedText], { type: 'text/plain;charset=utf-8' }), 'zyvoria-text.txt')
             }
-            className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] text-sm font-medium inline-flex items-center gap-2"
+            className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] text-sm font-medium inline-flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
             <span>TXT</span>
           </button>
           <button
             type="button"
-            onClick={() => shareTextOrCopy(generatedText, 'EVERYTOOL')}
-            className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] text-sm font-medium inline-flex items-center gap-2"
+            onClick={() => shareTextOrCopy(generatedText, 'Zyvoria')}
+            className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] text-sm font-medium inline-flex items-center gap-2"
           >
             <Share2 className="w-4 h-4" />
           </button>
@@ -312,7 +312,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
         onChange={(e) => setText(e.target.value)}
         rows={7}
         placeholder={lang === 'es' ? 'Escribe o pega tu texto aquí...' : 'Type or paste your text here...'}
-        className="w-full rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 text-sm leading-relaxed text-[#263653] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+        className="w-full rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 text-sm leading-relaxed text-[#242336] dark:text-white placeholder:text-[#626477] dark:placeholder:text-[#C4C4D0] focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
       />
 
       {toolId === 'text-words' && (
@@ -330,10 +330,10 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           ].map((item) => (
             <div
               key={item.label}
-              className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-3.5"
+              className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-3.5"
             >
-              <div className="text-xs text-slate-500 dark:text-slate-400">{item.label}</div>
-              <div className="text-2xl font-bold text-[#263653] dark:text-white tabular-nums mt-1">
+              <div className="text-xs text-[#626477] dark:text-[#C4C4D0]">{item.label}</div>
+              <div className="text-2xl font-bold text-[#242336] dark:text-white tabular-nums mt-1">
                 {item.value}
               </div>
             </div>
@@ -352,17 +352,17 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-3.5"
+                className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-3.5"
               >
-                <div className="text-xs text-slate-500 dark:text-slate-400">{item.label}</div>
-                <div className="text-xl font-bold text-[#263653] dark:text-white tabular-nums mt-1">
+                <div className="text-xs text-[#626477] dark:text-[#C4C4D0]">{item.label}</div>
+                <div className="text-xl font-bold text-[#242336] dark:text-white tabular-nums mt-1">
                   {item.value}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-3">
+          <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-3">
             {[
               { name: 'SMS', limit: 160 },
               { name: 'X / Post', limit: 280 },
@@ -373,14 +373,14 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
               return (
                 <div key={platform.name} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-medium text-slate-700 dark:text-slate-300">{platform.name}</span>
-                    <span className={`tabular-nums ${over ? 'text-[#E14D6A] dark:text-[#FF718B] font-semibold' : 'text-slate-500 dark:text-slate-400'}`}>
+                    <span className="font-medium text-[#242336] dark:text-[#C4C4D0]">{platform.name}</span>
+                    <span className={`tabular-nums ${over ? 'text-[#D64A2E] dark:text-[#FF8066] font-semibold' : 'text-[#626477] dark:text-[#C4C4D0]'}`}>
                       {stats.charsWithSpaces} / {platform.limit}
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-100 dark:bg-[#263653] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[#F8F9FC] dark:bg-[#272731] overflow-hidden">
                     <div
-                      className={`h-full transition-all ${over ? 'bg-[#FF718B]' : 'bg-[#20C9C3]'}`}
+                      className={`h-full transition-all ${over ? 'bg-[#FF8066]' : 'bg-[#43C6B7] dark:bg-[#5EEAD4]'}`}
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -392,9 +392,9 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
       )}
 
       {toolId === 'text-spell' && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-3">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-semibold text-[#242336] dark:text-[#C4C4D0]">
               {lang === 'es'
                 ? `Sugerencias detectadas (${spellFindings.length})`
                 : `Detected suggestions (${spellFindings.length})`}
@@ -410,7 +410,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
                   setText(next);
                   onAction(`Fixed ${spellFindings.length} items`);
                 }}
-                className="text-xs font-semibold text-[#7957E8] dark:text-[#C5B3FF] hover:underline inline-flex items-center gap-1 min-h-[36px]"
+                className="text-xs font-semibold text-[#7652D6] dark:text-[#A78BFA] hover:underline inline-flex items-center gap-1 min-h-[36px]"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 <span>{lang === 'es' ? 'Corregir todo' : 'Fix all'}</span>
@@ -419,7 +419,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           </div>
 
           {spellFindings.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#626477] dark:text-[#C4C4D0]">
               {text.trim()
                 ? lang === 'es'
                   ? 'No detectamos errores comunes en la revisión básica offline.'
@@ -429,19 +429,19 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
                 : 'Type text above to check common Spanish or English typos.'}
             </p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#2F4164]">
+            <div className="divide-y divide-[#E5E7F0]/70 dark:divide-[#2D2D38]">
               {spellFindings.map((f) => (
                 <div key={f.id} className="py-2.5 flex items-center justify-between gap-3">
                   <div className="text-xs">
-                    <span className="text-[#E14D6A] dark:text-[#FF8FA3] line-through mr-2">{f.issue}</span>
-                    <span className="text-[#0E948E] dark:text-[#43DDD7] font-semibold">
+                    <span className="text-[#D64A2E] dark:text-[#FF8066] line-through mr-2">{f.issue}</span>
+                    <span className="text-[#0F8C7E] dark:text-[#5EEAD4] font-semibold">
                       → {f.suggestion}
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setText((prev) => f.apply(prev))}
-                    className="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#263653] text-xs font-medium hover:bg-[#7957E8] hover:text-white transition-colors min-h-[36px]"
+                    className="px-3 py-1.5 rounded-lg bg-[#F8F9FC] dark:bg-[#272731] text-xs font-medium hover:border-[#7652D6] transition-colors min-h-[36px]"
                   >
                     {lang === 'es' ? 'Aplicar' : 'Apply'}
                   </button>
@@ -468,7 +468,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
               key={btn.id}
               type="button"
               onClick={() => transformCase(btn.id)}
-              className="min-h-[44px] px-3 rounded-xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] hover:border-[#7957E8] dark:hover:border-[#20C9C3] text-xs font-semibold text-[#263653] dark:text-white transition-colors"
+              className="min-h-[44px] px-3 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] hover:border-[#7652D6] dark:hover:border-[#A78BFA] text-xs font-semibold text-[#242336] dark:text-white transition-colors"
             >
               {btn.label}
             </button>
@@ -481,21 +481,21 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           <button
             type="button"
             onClick={() => cleanText('all')}
-            className="col-span-2 min-h-[46px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold transition-colors"
+            className="col-span-2 min-h-[46px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold transition-colors"
           >
             {lang === 'es' ? 'Limpieza completa (espacios + líneas)' : 'Full cleanup (spaces + blank lines)'}
           </button>
           <button
             type="button"
             onClick={() => cleanText('spaces')}
-            className="min-h-[44px] rounded-xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] text-xs font-medium text-[#263653] dark:text-slate-200"
+            className="min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] text-xs font-medium text-[#242336] dark:text-[#C4C4D0]"
           >
             {lang === 'es' ? 'Solo espacios dobles' : 'Double spaces only'}
           </button>
           <button
             type="button"
             onClick={() => cleanText('lines')}
-            className="min-h-[44px] rounded-xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] text-xs font-medium text-[#263653] dark:text-slate-200"
+            className="min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] text-xs font-medium text-[#242336] dark:text-[#C4C4D0]"
           >
             {lang === 'es' ? 'Saltos de línea extra' : 'Extra blank lines'}
           </button>
@@ -508,16 +508,16 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           type="button"
           onClick={() => handleCopy(text)}
           disabled={!text}
-          className="flex-1 min-h-[44px] rounded-xl bg-[#263653] dark:bg-[#7957E8] text-white disabled:opacity-40 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+          className="flex-1 min-h-[44px] rounded-xl bg-[#242336] dark:bg-[#7652D6] hover:opacity-95 text-white disabled:opacity-40 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
         >
           {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
           <span>{copied ? t.copied : t.copy}</span>
         </button>
         <button
           type="button"
-          onClick={() => shareTextOrCopy(text, 'EVERYTOOL')}
+          onClick={() => shareTextOrCopy(text, 'Zyvoria')}
           disabled={!text}
-          className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] disabled:opacity-40 text-sm font-medium inline-flex items-center gap-2"
+          className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] disabled:opacity-40 text-sm font-medium inline-flex items-center gap-2"
         >
           <Share2 className="w-4 h-4" />
         </button>
@@ -525,7 +525,7 @@ export const TextTools: React.FC<TextToolsProps> = ({ toolId, lang, onAction }) 
           type="button"
           onClick={() => setText('')}
           disabled={!text}
-          className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] disabled:opacity-40 text-[#E14D6A] dark:text-[#FF718B] inline-flex items-center gap-1"
+          className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] disabled:opacity-40 text-[#D64A2E] dark:text-[#FF8066] inline-flex items-center gap-1"
           aria-label={t.clear}
         >
           <Trash2 className="w-4 h-4" />

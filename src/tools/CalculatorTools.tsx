@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Delete, Info } from 'lucide-react';
 import type { Language, ToolId } from '../types';
 
@@ -153,6 +153,54 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
     }
   };
 
+  const appendRef = useRef(appendToken);
+  appendRef.current = appendToken;
+  const evaluateRef = useRef(evaluateExpr);
+  evaluateRef.current = evaluateExpr;
+
+  useEffect(() => {
+    if (toolId !== 'calc-basic' && toolId !== 'calc-scientific') return;
+    const isSci = toolId === 'calc-scientific';
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const active = document.activeElement?.tagName;
+      if (active === 'INPUT' || active === 'TEXTAREA' || active === 'SELECT') return;
+
+      const k = e.key;
+      if (/^[0-9.()]$/.test(k) || k === '+') {
+        e.preventDefault();
+        appendRef.current(k);
+      } else if (k === '-') {
+        e.preventDefault();
+        appendRef.current('−');
+      } else if (k === '*') {
+        e.preventDefault();
+        appendRef.current('×');
+      } else if (k === '/') {
+        e.preventDefault();
+        appendRef.current('÷');
+      } else if (isSci && (k === '%' || k === '^')) {
+        e.preventDefault();
+        appendRef.current(k);
+      } else if (k === 'Enter' || k === '=') {
+        e.preventDefault();
+        evaluateRef.current();
+      } else if (k === 'Backspace') {
+        e.preventDefault();
+        setCalcErr(null);
+        setExpr((prev) => (prev.length <= 1 ? '0' : prev.slice(0, -1)));
+      } else if (k === 'Escape') {
+        e.preventDefault();
+        setExpr('0');
+        setCalcErr(null);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [toolId]);
+
   if (toolId === 'calc-basic' || toolId === 'calc-scientific') {
     const isSci = toolId === 'calc-scientific';
     const basicButtons = [
@@ -165,15 +213,15 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
 
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4">
           {isSci && (
             <div className="flex items-center justify-between mb-2">
-              <div className="flex gap-1 p-1 rounded-lg bg-slate-100 dark:bg-[#263653]">
+              <div className="flex gap-1 p-1 rounded-lg bg-[#F8F9FC] dark:bg-[#272731]">
                 <button
                   type="button"
                   onClick={() => setDegMode(true)}
                   className={`px-2.5 py-1 rounded text-xs font-semibold ${
-                    degMode ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                    degMode ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
                   }`}
                 >
                   DEG
@@ -182,19 +230,19 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
                   type="button"
                   onClick={() => setDegMode(false)}
                   className={`px-2.5 py-1 rounded text-xs font-semibold ${
-                    !degMode ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                    !degMode ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
                   }`}
                 >
                   RAD
                 </button>
               </div>
-              {calcErr && <span className="text-xs text-[#E14D6A] dark:text-[#FF718B] font-medium">{calcErr}</span>}
+              {calcErr && <span className="text-xs text-[#D64A2E] dark:text-[#FF8066] font-medium">{calcErr}</span>}
             </div>
           )}
 
-          {!isSci && calcErr && <p className="text-xs text-[#E14D6A] dark:text-[#FF718B] text-right mb-1">{calcErr}</p>}
+          {!isSci && calcErr && <p className="text-xs text-[#D64A2E] dark:text-[#FF8066] text-right mb-1">{calcErr}</p>}
 
-          <div className="text-right font-mono text-3xl sm:text-4xl font-semibold text-[#263653] dark:text-white break-all tabular-nums py-3 min-h-[64px]">
+          <div className="text-right font-mono text-3xl sm:text-4xl font-semibold text-[#242336] dark:text-white break-all tabular-nums py-3 min-h-[64px]">
             {expr}
           </div>
 
@@ -216,7 +264,7 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
                   key={fn.label}
                   type="button"
                   onClick={() => appendToken(fn.val)}
-                  className="min-h-[42px] rounded-xl bg-[#F7F8FC] dark:bg-[#263653] hover:bg-slate-200/80 dark:hover:bg-[#314468] text-xs font-mono font-semibold text-[#263653] dark:text-slate-100"
+                  className="min-h-[42px] rounded-xl bg-[#F8F9FC] dark:bg-[#272731] hover:bg-[#E5E7F0]/60 dark:hover:bg-[#2D2D38] text-xs font-mono font-semibold text-[#242336] dark:text-white"
                 >
                   {fn.label}
                 </button>
@@ -246,12 +294,12 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
                   }}
                   className={`min-h-[52px] rounded-xl font-semibold text-lg tabular-nums transition-transform active:scale-95 flex items-center justify-center ${
                     isEq
-                      ? 'bg-[#7957E8] hover:bg-[#6745D6] text-white'
+                      ? 'bg-[#7652D6] hover:bg-[#6542C4] text-white'
                       : isOp
-                      ? 'bg-[#7957E8]/12 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
+                      ? 'bg-[#7652D6]/12 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
                       : btn === 'C'
-                      ? 'bg-[#FF718B]/14 dark:bg-[#FF718B]/20 text-[#C83755] dark:text-[#FF8FA3]'
-                      : 'bg-[#F7F8FC] dark:bg-[#263653] hover:bg-slate-200/70 dark:hover:bg-[#314468] text-[#263653] dark:text-white'
+                      ? 'bg-[#FF8066]/14 dark:bg-[#FF8066]/20 text-[#D64A2E] dark:text-[#FF8066]'
+                      : 'bg-[#F8F9FC] dark:bg-[#272731] hover:bg-[#E5E7F0]/60 dark:hover:bg-[#2D2D38] text-[#242336] dark:text-white'
                   }`}
                 >
                   {btn === 'DEL' ? <Delete className="w-5 h-5" /> : btn}
@@ -262,20 +310,20 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
         </div>
 
         {tape.length > 0 && (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4">
+          <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-semibold text-[#626477] dark:text-[#C4C4D0]">
                 {lang === 'es' ? 'Cinta de operaciones' : 'Calculation tape'}
               </span>
               <button
                 type="button"
                 onClick={() => setTape([])}
-                className="text-xs text-[#E14D6A] dark:text-[#FF718B] hover:underline"
+                className="text-xs text-[#D64A2E] dark:text-[#FF8066] hover:underline"
               >
                 {lang === 'es' ? 'Limpiar' : 'Clear'}
               </button>
             </div>
-            <div className="space-y-1 font-mono text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+            <div className="space-y-1 font-mono text-xs text-[#626477] dark:text-[#C4C4D0] tabular-nums">
               {tape.map((item, idx) => (
                 <div key={idx}>{item}</div>
               ))}
@@ -295,8 +343,8 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
     else resText = a === 0 ? '—' : `${(((b - a) / a) * 100).toFixed(2)}%`;
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
-        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
           {[
             { id: 'of', label: lang === 'es' ? 'X% de Y' : 'X% of Y' },
             { id: 'isWhat', label: lang === 'es' ? 'X es qué % de Y' : 'X is % of Y' },
@@ -308,8 +356,8 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
               onClick={() => setPctMode(m.id as 'of' | 'isWhat' | 'change')}
               className={`min-h-[40px] rounded-lg text-xs font-medium px-2 ${
                 pctMode === m.id
-                  ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-300'
+                  ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                  : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               {m.label}
@@ -319,34 +367,34 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {pctMode === 'of' ? 'X (%)' : pctMode === 'change' ? (lang === 'es' ? 'Inicial (X)' : 'From (X)') : 'X'}
             </label>
             <input
               type="number"
               value={pctA}
               onChange={(e) => setPctA(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-base font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-base font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {pctMode === 'change' ? (lang === 'es' ? 'Final (Y)' : 'To (Y)') : 'Y'}
             </label>
             <input
               type="number"
               value={pctB}
               onChange={(e) => setPctB(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-base font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-base font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#7957E8]/10 dark:bg-[#7957E8]/20 p-4 flex items-center justify-between">
-          <span className="text-xs font-medium text-[#5D3FD3] dark:text-[#D1C4FF]">
+        <div className="rounded-xl bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 p-4 flex items-center justify-between">
+          <span className="text-xs font-medium text-[#7652D6] dark:text-[#A78BFA]">
             {lang === 'es' ? 'Resultado' : 'Result'}
           </span>
-          <span className="text-2xl font-bold font-mono text-[#7957E8] dark:text-[#C5B3FF] tabular-nums">
+          <span className="text-2xl font-bold font-mono text-[#7652D6] dark:text-[#A78BFA] tabular-nums">
             {resText}
           </span>
         </div>
@@ -364,10 +412,10 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
     const finalPrice = afterDisc + taxAmt;
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Precio original' : 'Original price'}
             </label>
             <input
@@ -375,11 +423,11 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
               min={0}
               value={discPrice}
               onChange={(e) => setDiscPrice(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Descuento (%)' : 'Discount (%)'}
             </label>
             <input
@@ -388,11 +436,11 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
               max={100}
               value={discRate}
               onChange={(e) => setDiscRate(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Impuesto / IVA (%)' : 'Tax / VAT (%)'}
             </label>
             <input
@@ -400,27 +448,27 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
               min={0}
               value={discTax}
               onChange={(e) => setDiscTax(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#F7F8FC] dark:bg-[#131C2F] p-4 space-y-2 text-sm">
+        <div className="rounded-xl bg-[#F8F9FC] dark:bg-[#141419] p-4 space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-slate-500 dark:text-slate-400">{lang === 'es' ? 'Ahorras' : 'You save'}</span>
-            <span className="font-mono font-semibold text-[#0E948E] dark:text-[#43DDD7] tabular-nums">
+            <span className="text-[#626477] dark:text-[#C4C4D0]">{lang === 'es' ? 'Ahorras' : 'You save'}</span>
+            <span className="font-mono font-semibold text-[#0F8C7E] dark:text-[#5EEAD4] tabular-nums">
               {saved.toFixed(2)}
             </span>
           </div>
           {tx > 0 && (
             <div className="flex justify-between">
-              <span className="text-slate-500 dark:text-slate-400">{lang === 'es' ? 'Impuesto' : 'Tax'}</span>
+              <span className="text-[#626477] dark:text-[#C4C4D0]">{lang === 'es' ? 'Impuesto' : 'Tax'}</span>
               <span className="font-mono tabular-nums">{taxAmt.toFixed(2)}</span>
             </div>
           )}
-          <div className="pt-2 border-t border-slate-200 dark:border-[#2F4164] flex justify-between items-center">
-            <span className="font-semibold text-[#263653] dark:text-white">{lang === 'es' ? 'Precio final' : 'Final price'}</span>
-            <span className="text-2xl font-bold font-mono text-[#7957E8] dark:text-[#C5B3FF] tabular-nums">
+          <div className="pt-2 border-t border-[#E5E7F0] dark:border-[#2D2D38] flex justify-between items-center">
+            <span className="font-semibold text-[#242336] dark:text-white">{lang === 'es' ? 'Precio final' : 'Final price'}</span>
+            <span className="text-2xl font-bold font-mono text-[#7652D6] dark:text-[#A78BFA] tabular-nums">
               {finalPrice.toFixed(2)}
             </span>
           </div>
@@ -437,10 +485,10 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
     const total = bill + tipAmt;
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Total de la cuenta' : 'Bill amount'}
             </label>
             <input
@@ -448,11 +496,11 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
               min={0}
               value={tipBill}
               onChange={(e) => setTipBill(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Personas' : 'People'}
             </label>
             <input
@@ -461,13 +509,13 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
               max={100}
               value={tipPeople}
               onChange={(e) => setTipPeople(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
         </div>
 
         <div>
-          <span className="block text-xs text-slate-500 dark:text-slate-400 mb-2">
+          <span className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-2">
             {lang === 'es' ? 'Porcentaje de propina' : 'Tip percentage'}
           </span>
           <div className="grid grid-cols-5 gap-2">
@@ -478,8 +526,8 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
                 onClick={() => setTipRate(pct)}
                 className={`min-h-[42px] rounded-xl text-xs font-semibold border tabular-nums transition-colors ${
                   tipRate === pct
-                    ? 'bg-[#7957E8] text-white border-[#7957E8]'
-                    : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                    ? 'bg-[#7652D6] text-white border-[#7652D6]'
+                    : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
                 }`}
               >
                 {pct}%
@@ -490,22 +538,22 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
               min={0}
               value={tipRate}
               onChange={(e) => setTipRate(e.target.value)}
-              className="min-h-[42px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-2 text-center text-xs font-mono tabular-nums text-[#263653] dark:text-white"
+              className="min-h-[42px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-2 text-center text-xs font-mono tabular-nums text-[#242336] dark:text-white"
               aria-label="Custom tip %"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 pt-2">
-          <div className="rounded-xl bg-[#F7F8FC] dark:bg-[#131C2F] p-3.5">
-            <div className="text-xs text-slate-500 dark:text-slate-400">{lang === 'es' ? 'Propina total' : 'Total tip'}</div>
-            <div className="text-xl font-bold font-mono text-[#263653] dark:text-white tabular-nums mt-1">{tipAmt.toFixed(2)}</div>
+          <div className="rounded-xl bg-[#F8F9FC] dark:bg-[#141419] p-3.5">
+            <div className="text-xs text-[#626477] dark:text-[#C4C4D0]">{lang === 'es' ? 'Propina total' : 'Total tip'}</div>
+            <div className="text-xl font-bold font-mono text-[#242336] dark:text-white tabular-nums mt-1">{tipAmt.toFixed(2)}</div>
           </div>
-          <div className="rounded-xl bg-[#20C9C3]/12 dark:bg-[#20C9C3]/15 p-3.5">
-            <div className="text-xs text-[#0E948E] dark:text-[#43DDD7]">
+          <div className="rounded-xl bg-[#43C6B7]/12 dark:bg-[#43C6B7]/15 p-3.5">
+            <div className="text-xs text-[#0F8C7E] dark:text-[#5EEAD4]">
               {lang === 'es' ? 'Por persona' : 'Per person'}
             </div>
-            <div className="text-xl font-bold font-mono text-[#0E948E] dark:text-[#43DDD7] tabular-nums mt-1">
+            <div className="text-xl font-bold font-mono text-[#0F8C7E] dark:text-[#5EEAD4] tabular-nums mt-1">
               {(total / people).toFixed(2)}
             </div>
           </div>
@@ -547,15 +595,15 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
-        <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
+        <div className="flex gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
           <button
             type="button"
             onClick={() => setBmiSystem('metric')}
             className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium ${
               bmiSystem === 'metric'
-                ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                : 'text-slate-500 dark:text-slate-300'
+                ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                : 'text-[#626477] dark:text-[#C4C4D0]'
             }`}
           >
             {lang === 'es' ? 'Métrico (kg / cm)' : 'Metric (kg / cm)'}
@@ -565,8 +613,8 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
             onClick={() => setBmiSystem('imperial')}
             className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium ${
               bmiSystem === 'imperial'
-                ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                : 'text-slate-500 dark:text-slate-300'
+                ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                : 'text-[#626477] dark:text-[#C4C4D0]'
             }`}
           >
             {lang === 'es' ? 'Imperial (lb / ft)' : 'Imperial (lb / ft)'}
@@ -576,7 +624,7 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
         {bmiSystem === 'metric' ? (
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                 {lang === 'es' ? 'Peso (kg)' : 'Weight (kg)'}
               </label>
               <input
@@ -584,11 +632,11 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
                 min={1}
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                 {lang === 'es' ? 'Estatura (cm)' : 'Height (cm)'}
               </label>
               <input
@@ -596,60 +644,60 @@ export const CalculatorTools: React.FC<CalculatorToolsProps> = ({ toolId, lang, 
                 min={1}
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
               />
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">lb</label>
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">lb</label>
               <input
                 type="number"
                 min={1}
                 value={weightLb}
                 onChange={(e) => setWeightLb(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">ft</label>
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">ft</label>
               <input
                 type="number"
                 min={1}
                 value={heightFt}
                 onChange={(e) => setHeightFt(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">in</label>
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">in</label>
               <input
                 type="number"
                 min={0}
                 value={heightIn}
                 onChange={(e) => setHeightIn(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
               />
             </div>
           </div>
         )}
 
-        <div className="rounded-xl bg-[#F7F8FC] dark:bg-[#131C2F] p-4 flex items-center justify-between">
+        <div className="rounded-xl bg-[#F8F9FC] dark:bg-[#141419] p-4 flex items-center justify-between">
           <div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">IMC / BMI</div>
-            <div className="text-sm font-semibold text-[#263653] dark:text-white mt-0.5">
+            <div className="text-xs text-[#626477] dark:text-[#C4C4D0]">IMC / BMI</div>
+            <div className="text-sm font-semibold text-[#242336] dark:text-white mt-0.5">
               {bmiCategory}
             </div>
           </div>
-          <div className="text-3xl font-bold font-mono text-[#7957E8] dark:text-[#C5B3FF] tabular-nums">
+          <div className="text-3xl font-bold font-mono text-[#7652D6] dark:text-[#A78BFA] tabular-nums">
             {bmi > 0 ? bmi.toFixed(1) : '—'}
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 flex items-start gap-3 text-xs text-slate-600 dark:text-slate-300">
-        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#20C9C3]" />
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 flex items-start gap-3 text-xs text-[#626477] dark:text-[#C4C4D0]">
+        <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#43C6B7]" />
         <p className="leading-relaxed">
           {lang === 'es'
             ? 'Aviso informativo: Esta calculadora de IMC es una referencia matemática orientativa y no constituye un diagnóstico médico. Consulta a un profesional de la salud para una valoración individual.'

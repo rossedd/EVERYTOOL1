@@ -137,12 +137,12 @@ export const CATEGORY_GUIDES: Record<
 export const HOME_FAQS: ToolFaqItem[] = [
   {
     q: {
-      es: '¿Es gratis usar las herramientas de EVERYTOOL y necesito crear una cuenta?',
-      en: 'Is EVERYTOOL free to use and do I need to create an account?',
+      es: '¿Es gratis usar las herramientas de Zyvoria y necesito crear una cuenta?',
+      en: 'Is Zyvoria free to use and do I need to create an account?',
     },
     a: {
-      es: 'Sí, las 47 herramientas son gratuitas y funcionan de inmediato sin registro ni inicio de sesión obligatorio.',
-      en: 'Yes, all 47 tools are free and work immediately with no sign-up or login required.',
+      es: 'Sí, las 48 herramientas son gratuitas y funcionan de inmediato sin registro ni inicio de sesión obligatorio.',
+      en: 'Yes, all 48 tools are free and work immediately with no sign-up or login required.',
     },
   },
   {
@@ -157,8 +157,8 @@ export const HOME_FAQS: ToolFaqItem[] = [
   },
   {
     q: {
-      es: '¿Puedo instalar EVERYTOOL en mi celular o usarla sin internet?',
-      en: 'Can I install EVERYTOOL on my phone or use it offline?',
+      es: '¿Puedo instalar Zyvoria en mi celular o usarla sin internet?',
+      en: 'Can I install Zyvoria on my phone or use it offline?',
     },
     a: {
       es: 'Sí, es una Aplicación Web Progresiva (PWA). Puedes instalarla en Android, iOS o escritorio y usar calculadoras, editores, imágenes y herramientas PDF incluso sin conexión.',

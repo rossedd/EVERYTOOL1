@@ -166,7 +166,18 @@ function parseHtmlToSections(html: string, fallbackTitle: string): DocSection[] 
   return sections;
 }
 
+const MAX_OFFICE_BYTES = 25 * 1024 * 1024;
+const MAX_PDF_BYTES = 60 * 1024 * 1024;
+const MAX_PPTX_SLIDES = 200;
+const MAX_SHEETS = 40;
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export async function parseDocument(file: File, lang: 'es' | 'en'): Promise<ParsedDocument> {
+  if (file.size === 0) {
+    throw new Error(
+      lang === 'es' ? `El archivo "${file.name}" está vacío.` : `File "${file.name}" is empty.`
+    );
+  }
   const kind = detectDocumentKind(file);
   if (kind === 'legacy-office') {
     throw new Error(
@@ -180,6 +191,16 @@ export async function parseDocument(file: File, lang: 'es' | 'en'): Promise<Pars
       lang === 'es'
         ? `Formato no compatible: "${file.name}".`
         : `Unsupported file format: "${file.name}".`
+    );
+  }
+
+  const maxBytes = kind === 'pdf' ? MAX_PDF_BYTES : MAX_OFFICE_BYTES;
+  if (file.size > maxBytes) {
+    const limitLabel = kind === 'pdf' ? '60 MB' : '25 MB';
+    throw new Error(
+      lang === 'es'
+        ? `"${file.name}" supera el límite seguro de ${limitLabel} para procesamiento local en navegador.`
+        : `"${file.name}" exceeds the safe ${limitLabel} limit for local browser processing.`
     );
   }
 
@@ -256,6 +277,13 @@ export async function parseDocument(file: File, lang: 'es' | 'en'): Promise<Pars
           : 'No valid slides found inside this PPTX file.'
       );
     }
+    if (slidePaths.length > MAX_PPTX_SLIDES) {
+      throw new Error(
+        lang === 'es'
+          ? `Esta presentación supera el límite seguro de ${MAX_PPTX_SLIDES} diapositivas por documento.`
+          : `This presentation exceeds the safe limit of ${MAX_PPTX_SLIDES} slides per document.`
+      );
+    }
 
     const parser = new DOMParser();
     const sections: DocSection[] = [];
@@ -308,10 +336,23 @@ export async function parseDocument(file: File, lang: 'es' | 'en'): Promise<Pars
 
   if (kind === 'xlsx' || kind === 'csv') {
     const buffer = await file.arrayBuffer();
-    const workbook = XLSX.read(buffer, { type: 'array' });
-    const sections: DocSection[] = workbook.SheetNames.map((sheetName) => {
-      const sheet = workbook.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' });
+    const workbook = XLSX.read(buffer, {
+      type: 'array',
+      cellFormula: false,
+      cellHTML: false,
+      sheetRows: 10000,
+    });
+    const safeSheetNames = workbook.SheetNames.filter(
+      (name) => typeof name === 'string' && !FORBIDDEN_KEYS.has(name)
+    ).slice(0, MAX_SHEETS);
+
+    const sections: DocSection[] = safeSheetNames.map((sheetName) => {
+      const sheet = Object.prototype.hasOwnProperty.call(workbook.Sheets, sheetName)
+        ? workbook.Sheets[sheetName]
+        : undefined;
+      const rows = sheet
+        ? XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' })
+        : [];
       const tableRows = rows.map((row) =>
         (Array.isArray(row) ? row : []).map((cell) => String(cell ?? ''))
       );
@@ -850,7 +891,7 @@ export async function convertDocumentToTarget(
   isCancelled?: () => boolean
 ): Promise<{ blob: Blob; filename: string }> {
   onProgress?.(20);
-  const outName = `${parsed.baseName}-everytool.${target}`;
+  const outName = `${parsed.baseName}-zyvoria.${target}`;
 
   if (target === 'pdf') {
     if (parsed.kind === 'pdf') {

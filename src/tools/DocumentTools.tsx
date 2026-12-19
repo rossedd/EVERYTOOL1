@@ -268,7 +268,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
 
         const outBytes = await mergedPdf.save({ useObjectStreams: true });
         const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-        setResults([{ name: 'everytool-unified.pdf', blob }]);
+        setResults([{ name: 'zyvoria-unified.pdf', blob }]);
         onAction(`Merged ${files.length} docs -> PDF`);
       } else {
         const combinedSections: DocSection[] = parsedDocs.flatMap((doc) => doc.sections);
@@ -278,16 +278,16 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
 
         if (mergeTarget === 'docx') {
           blob = await renderSectionsToDocxBlob(combinedSections);
-          name = 'everytool-unified.docx';
+          name = 'zyvoria-unified.docx';
         } else if (mergeTarget === 'pptx') {
           blob = await renderSectionsToPptxBlob(combinedSections, {
             onProgress: setProgress,
             isCancelled: () => cancelRef.current,
           });
-          name = 'everytool-unified.pptx';
+          name = 'zyvoria-unified.pptx';
         } else {
           blob = renderSectionsToTextBlob(combinedSections);
-          name = 'everytool-unified.txt';
+          name = 'zyvoria-unified.txt';
         }
 
         setResults([{ name, blob }]);
@@ -388,15 +388,15 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={parsing}
-        className="w-full min-h-[124px] rounded-2xl border-2 border-dashed border-slate-300 dark:border-[#2F4164] hover:border-[#7957E8] dark:hover:border-[#20C9C3] bg-white dark:bg-[#1D2942] p-6 flex flex-col items-center justify-center gap-2 text-center transition-colors shadow-xs"
+        className="w-full min-h-[124px] rounded-2xl border-2 border-dashed border-[#E5E7F0] dark:border-[#2D2D38] hover:border-[#7652D6] dark:hover:border-[#A78BFA] bg-[#FFFFFF] dark:bg-[#1D1D24] p-6 flex flex-col items-center justify-center gap-2 text-center transition-colors shadow-xs"
       >
-        <div className="w-11 h-11 rounded-xl bg-[#7957E8]/12 dark:bg-[#7957E8]/20 text-[#7957E8] dark:text-[#C5B3FF] flex items-center justify-center">
+        <div className="w-11 h-11 rounded-xl bg-[#7652D6]/12 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA] flex items-center justify-center">
           {parsing ? <Loader2 className="w-5 h-5 animate-spin" /> : <FilePlus className="w-5 h-5" />}
         </div>
-        <span className="text-sm font-semibold text-[#263653] dark:text-white">
+        <span className="text-sm font-semibold text-[#242336] dark:text-white">
           {parsing ? t.processing : t.selectFiles}
         </span>
-        <span className="text-xs text-slate-500 dark:text-slate-400">
+        <span className="text-xs text-[#626477] dark:text-[#C4C4D0]">
           PDF · Word (.docx) · PowerPoint (.pptx) · Excel (.xlsx) · CSV · Markdown · HTML · TXT
           {isMultiFile ? (lang === 'es' ? ' · Fotos' : ' · Images') : ''}
         </span>
@@ -404,16 +404,16 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
 
       {/* Selected Files Summary */}
       {files.length > 0 && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] divide-y divide-slate-100 dark:divide-[#2F4164]">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] divide-y divide-[#E5E7F0]/70 dark:divide-[#2D2D38]">
           {files.map((file, idx) => {
             const p = parsedDocs[idx];
             return (
               <div key={`${file.name}-${idx}`} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[#263653] dark:text-white truncate">
+                  <p className="text-sm font-semibold text-[#242336] dark:text-white truncate">
                     {file.name}
                   </p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <p className="text-xs text-[#626477] dark:text-[#C4C4D0] tabular-nums">
                     {p ? `${p.kind.toUpperCase()} · ${formatUnitLabel(p)} · ${p.wordCount} ${lang === 'es' ? 'palabras' : 'words'}` : ''}
                     {' · '}
                     {formatBytes(file.size)}
@@ -426,7 +426,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                         type="button"
                         onClick={() => moveItem(idx, -1)}
                         disabled={idx === 0}
-                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#263653] disabled:opacity-30"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#626477] dark:text-[#C4C4D0] hover:bg-[#F8F9FC] dark:hover:bg-[#272731] disabled:opacity-30"
                         aria-label="Move up"
                       >
                         <ArrowUp className="w-4 h-4" />
@@ -435,7 +435,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                         type="button"
                         onClick={() => moveItem(idx, 1)}
                         disabled={idx === files.length - 1}
-                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#263653] disabled:opacity-30"
+                        className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#626477] dark:text-[#C4C4D0] hover:bg-[#F8F9FC] dark:hover:bg-[#272731] disabled:opacity-30"
                         aria-label="Move down"
                       >
                         <ArrowDown className="w-4 h-4" />
@@ -445,7 +445,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                   <button
                     type="button"
                     onClick={() => removeItem(idx)}
-                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#E14D6A] dark:text-[#FF718B] hover:bg-[#FF718B]/10"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#D64A2E] dark:text-[#FF8066] hover:bg-[#FF8066]/10"
                     aria-label="Remove"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -459,9 +459,9 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
 
       {/* 1. Universal Document Converter */}
       {toolId === 'doc-convert' && primaryParsed && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           <div>
-            <h3 className="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2.5">
+            <h3 className="text-xs font-semibold text-[#626477] dark:text-[#C4C4D0] mb-2.5">
               {lang === 'es' ? 'Elige el formato de destino' : 'Choose output format'}
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -472,8 +472,8 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                   onClick={() => setTargetFormat(fmt.id)}
                   className={`min-h-[54px] p-2.5 rounded-xl border text-left transition-colors ${
                     targetFormat === fmt.id
-                      ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                      : 'border-slate-200 dark:border-[#2F4164] hover:border-[#7957E8]/50 text-[#263653] dark:text-slate-200'
+                      ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                      : 'border-[#E5E7F0] dark:border-[#2D2D38] hover:border-[#7652D6]/50 dark:hover:border-[#A78BFA]/50 text-[#242336] dark:text-[#C4C4D0]'
                   }`}
                 >
                   <div className="text-xs font-bold">{fmt.label}</div>
@@ -488,7 +488,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
               type="button"
               disabled={processing}
               onClick={handleConvert}
-              className="flex-1 min-h-[48px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+              className="flex-1 min-h-[48px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
             >
               {processing && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>
@@ -505,7 +505,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                 onClick={() => {
                   cancelRef.current = true;
                 }}
-                className="min-h-[48px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200 text-sm font-medium inline-flex items-center gap-1.5"
+                className="min-h-[48px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0] text-sm font-medium inline-flex items-center gap-1.5"
               >
                 <X className="w-4 h-4" />
                 <span>{t.cancel}</span>
@@ -517,9 +517,9 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
 
       {/* 2. Universal Document Merger */}
       {toolId === 'doc-merge' && files.length > 0 && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           <div>
-            <span className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+            <span className="block text-xs font-semibold text-[#626477] dark:text-[#C4C4D0] mb-2">
               {lang === 'es' ? 'Formato del documento unido' : 'Merged document format'}
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -537,8 +537,8 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                   onClick={() => setMergeTarget(fmt.id)}
                   className={`min-h-[44px] px-3 rounded-xl border text-xs font-semibold transition-colors ${
                     mergeTarget === fmt.id
-                      ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                      : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                      ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                      : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
                   }`}
                 >
                   {fmt.label}
@@ -552,7 +552,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
               type="button"
               disabled={processing || files.length < 2}
               onClick={handleMerge}
-              className="flex-1 min-h-[48px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] disabled:opacity-50 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+              className="flex-1 min-h-[48px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] disabled:opacity-50 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
             >
               {processing && <Loader2 className="w-4 h-4 animate-spin" />}
               <span>
@@ -569,7 +569,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                 onClick={() => {
                   cancelRef.current = true;
                 }}
-                className="min-h-[48px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm font-medium inline-flex items-center gap-1.5"
+                className="min-h-[48px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm font-medium inline-flex items-center gap-1.5"
               >
                 <X className="w-4 h-4" />
                 <span>{t.cancel}</span>
@@ -581,9 +581,9 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
 
       {/* 3. Universal Document Extractor & Splitter */}
       {toolId === 'doc-extract' && primaryParsed && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-semibold text-[#626477] dark:text-[#C4C4D0] mb-1.5">
               {lang === 'es'
                 ? `Indica qué ${primaryParsed.unitLabel === 'slides' ? 'diapositivas' : primaryParsed.unitLabel === 'sheets' ? 'hojas' : 'páginas/secciones'} extraer (1-${primaryParsed.sections.length}, ej. 1, 2-4):`
                 : `Select ${primaryParsed.unitLabel} to extract (1-${primaryParsed.sections.length}, e.g. 1, 2-4):`}
@@ -592,15 +592,15 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
               type="text"
               value={extractRange}
               onChange={(e) => setExtractRange(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm font-mono text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm font-mono text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
             />
           </div>
 
-          <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-100 dark:border-[#2F4164] divide-y divide-slate-100 dark:divide-[#2F4164]">
+          <div className="max-h-40 overflow-y-auto rounded-xl border border-[#E5E7F0]/70 dark:border-[#2D2D38] divide-y divide-[#E5E7F0]/70 dark:divide-[#2D2D38]">
             {primaryParsed.sections.map((sec, idx) => (
               <div key={idx} className="px-3 py-2 text-xs flex items-center justify-between gap-2">
-                <span className="font-mono text-slate-400 tabular-nums">#{idx + 1}</span>
-                <span className="flex-1 truncate font-medium text-[#263653] dark:text-slate-200">
+                <span className="font-mono text-[#626477] dark:text-[#C4C4D0] tabular-nums">#{idx + 1}</span>
+                <span className="flex-1 truncate font-medium text-[#242336] dark:text-[#C4C4D0]">
                   {sec.title}
                 </span>
               </div>
@@ -608,7 +608,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">
+            <span className="block text-xs font-semibold text-[#626477] dark:text-[#C4C4D0] mb-2">
               {lang === 'es' ? 'Exportar selección como' : 'Export selection as'}
             </span>
             <div className="grid grid-cols-4 gap-2">
@@ -619,8 +619,8 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                   onClick={() => setExtractTarget(fmt)}
                   className={`min-h-[42px] rounded-xl border text-xs font-semibold uppercase transition-colors ${
                     extractTarget === fmt
-                      ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                      : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                      ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                      : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
                   }`}
                 >
                   {fmt}
@@ -633,7 +633,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
             type="button"
             disabled={processing}
             onClick={handleExtract}
-            className="w-full min-h-[48px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
+            className="w-full min-h-[48px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors shadow-sm"
           >
             {processing && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>{processing ? t.processing : lang === 'es' ? 'Extraer selección' : 'Extract selection'}</span>
@@ -644,13 +644,13 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
       {/* 4. Universal Document Reader & Text Extractor */}
       {toolId === 'doc-inspect' && primaryParsed && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-3">
+          <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-3">
             <input
               type="search"
               value={inspectSearch}
               onChange={(e) => setInspectSearch(e.target.value)}
               placeholder={lang === 'es' ? 'Buscar dentro del documento...' : 'Search inside document...'}
-              className="w-full min-h-[42px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+              className="w-full min-h-[42px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
             />
 
             <div className="max-h-96 overflow-y-auto space-y-4 pr-1">
@@ -667,13 +667,13 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                 .map((sec, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-slate-200/70 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] p-3.5 space-y-2"
+                    className="rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] p-3.5 space-y-2"
                   >
-                    <h4 className="text-xs font-bold text-[#7957E8] dark:text-[#43DDD7]">
+                    <h4 className="text-xs font-bold text-[#7652D6] dark:text-[#5EEAD4]">
                       {sec.title}
                     </h4>
                     {sec.paragraphs.map((p, pIdx) => (
-                      <p key={pIdx} className="text-xs text-[#263653]/85 dark:text-slate-300 leading-relaxed">
+                      <p key={pIdx} className="text-xs text-[#242336] dark:text-[#C4C4D0] leading-relaxed">
                         {p}
                       </p>
                     ))}
@@ -682,7 +682,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                         <table className="w-full text-xs border-collapse">
                           <tbody>
                             {sec.tableRows.slice(0, 30).map((row, rIdx) => (
-                              <tr key={rIdx} className="border-b border-slate-200 dark:border-[#2F4164]">
+                              <tr key={rIdx} className="border-b border-[#E5E7F0] dark:border-[#2D2D38]">
                                 {row.map((cell, cIdx) => (
                                   <td
                                     key={cIdx}
@@ -700,7 +700,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                       </div>
                     )}
                     {sec.notes && (
-                      <p className="text-[11px] italic text-slate-500 dark:text-slate-400">
+                      <p className="text-[11px] italic text-[#626477] dark:text-[#C4C4D0]">
                         {lang === 'es' ? 'Notas:' : 'Notes:'} {sec.notes}
                       </p>
                     )}
@@ -708,7 +708,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                 ))}
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-100 dark:border-[#2F4164]">
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E5E7F0]/70 dark:border-[#2D2D38]">
               <button
                 type="button"
                 onClick={async () => {
@@ -718,7 +718,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                   setTimeout(() => setCopied(false), 1600);
                   onAction('Copied document text');
                 }}
-                className="flex-1 min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? t.copied : lang === 'es' ? 'Copiar todo el texto' : 'Copy all text'}</span>
@@ -731,7 +731,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                     `${primaryParsed.baseName}.txt`
                   )
                 }
-                className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Download className="w-4 h-4" />
                 <span>TXT</span>
@@ -742,15 +742,15 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
       )}
 
       {processing && (
-        <div className="w-full h-2 rounded-full bg-[#7957E8]/15 dark:bg-[#263653] overflow-hidden">
-          <div className="h-full bg-gradient-to-r from-[#7957E8] to-[#20C9C3] transition-all duration-150" style={{ width: `${progress}%` }} />
+        <div className="w-full h-2 rounded-full bg-[#7652D6]/15 dark:bg-[#272731] overflow-hidden">
+          <div className="h-full bg-gradient-to-r from-[#7652D6] to-[#43C6B7] dark:from-[#A78BFA] dark:to-[#5EEAD4] transition-all duration-150" style={{ width: `${progress}%` }} />
         </div>
       )}
 
       {error && (
-        <div className="rounded-2xl border border-[#FF718B]/40 bg-[#FF718B]/10 p-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-[#E14D6A] dark:text-[#FF8FA3] shrink-0 mt-0.5" />
-          <div className="text-sm text-[#263653] dark:text-white">
+        <div className="rounded-2xl border border-[#FF8066]/40 bg-[#FF8066]/10 p-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-[#D64A2E] dark:text-[#FF8066] shrink-0 mt-0.5" />
+          <div className="text-sm text-[#242336] dark:text-white">
             <p className="font-semibold">{t.errorTitle}</p>
             <p className="mt-0.5 text-xs opacity-90 leading-relaxed">{error}</p>
           </div>
@@ -758,8 +758,8 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
       )}
 
       {results.length > 0 && (
-        <div className="rounded-2xl border border-[#20C9C3]/40 bg-[#20C9C3]/10 p-4 space-y-3">
-          <div className="flex items-center gap-2 text-[#0E948E] dark:text-[#43DDD7]">
+        <div className="rounded-2xl border border-[#43C6B7]/40 bg-[#43C6B7]/10 p-4 space-y-3">
+          <div className="flex items-center gap-2 text-[#0F8C7E] dark:text-[#5EEAD4]">
             <CheckCircle2 className="w-5 h-5" />
             <span className="text-sm font-semibold">{t.successTitle}</span>
           </div>
@@ -767,19 +767,19 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
           {results.map((res, idx) => (
             <div
               key={`${res.name}-${idx}`}
-              className="rounded-xl bg-white dark:bg-[#1D2942] border border-slate-200/80 dark:border-[#2F4164] p-3.5 flex items-center justify-between gap-3"
+              className="rounded-xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] p-3.5 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#263653] dark:text-white truncate">
+                <p className="text-xs font-semibold text-[#242336] dark:text-white truncate">
                   {res.name}
                 </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{formatBytes(res.blob.size)}</p>
+                <p className="text-[11px] text-[#626477] dark:text-[#C4C4D0] tabular-nums">{formatBytes(res.blob.size)}</p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => downloadBlob(res.blob, res.name)}
-                  className="min-h-[42px] px-3.5 rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                  className="min-h-[42px] px-3.5 rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{t.download}</span>
@@ -787,7 +787,7 @@ export const DocumentTools: React.FC<DocumentToolsProps> = ({ toolId, lang, onAc
                 <button
                   type="button"
                   onClick={() => shareFileOrFallback(res.blob, res.name, res.name)}
-                  className="min-h-[42px] min-w-[42px] rounded-xl border border-slate-200 dark:border-[#2F4164] inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#263653]"
+                  className="min-h-[42px] min-w-[42px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] inline-flex items-center justify-center hover:bg-[#F8F9FC] dark:hover:bg-[#272731]"
                   aria-label={t.share}
                 >
                   <Share2 className="w-4 h-4" />

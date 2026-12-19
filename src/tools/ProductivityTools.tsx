@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -46,14 +46,55 @@ const KEYS = {
   pomo: 'everytool_pomodoro_count',
 };
 
-function loadJson<T>(key: string, fallback: T): T {
+function loadValidated<T>(key: string, fallback: T, check: (val: unknown) => val is T): T {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    if (!raw) return fallback;
+    const parsed: unknown = JSON.parse(raw);
+    return check(parsed) ? parsed : fallback;
   } catch {
     return fallback;
   }
 }
+
+const isTodoArray = (val: unknown): val is TodoItem[] =>
+  Array.isArray(val) &&
+  val.every(
+    (item) =>
+      typeof item === 'object' &&
+      item !== null &&
+      typeof (item as TodoItem).id === 'string' &&
+      typeof (item as TodoItem).text === 'string' &&
+      typeof (item as TodoItem).done === 'boolean' &&
+      ['low', 'medium', 'high'].includes((item as TodoItem).priority)
+  );
+
+const isNoteArray = (val: unknown): val is NoteItem[] =>
+  Array.isArray(val) &&
+  val.length > 0 &&
+  val.every(
+    (item) =>
+      typeof item === 'object' &&
+      item !== null &&
+      typeof (item as NoteItem).id === 'string' &&
+      typeof (item as NoteItem).title === 'string' &&
+      typeof (item as NoteItem).body === 'string' &&
+      typeof (item as NoteItem).updatedAt === 'number'
+  );
+
+const isIdeaArray = (val: unknown): val is IdeaItem[] =>
+  Array.isArray(val) &&
+  val.every(
+    (item) =>
+      typeof item === 'object' &&
+      item !== null &&
+      typeof (item as IdeaItem).id === 'string' &&
+      typeof (item as IdeaItem).text === 'string' &&
+      ['new', 'active', 'done'].includes((item as IdeaItem).stage)
+  );
+
+const isSafeCount = (val: unknown): val is number =>
+  typeof val === 'number' && Number.isFinite(val) && val >= 0;
 
 export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
   toolId,
@@ -61,24 +102,30 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
   onAction,
 }) => {
   const t = translations[lang].common;
+  const onActionRef = useRef(onAction);
+  onActionRef.current = onAction;
   const [copied, setCopied] = useState(false);
 
   // Todos
-  const [todos, setTodos] = useState<TodoItem[]>(() => loadJson(KEYS.todos, []));
+  const [todos, setTodos] = useState<TodoItem[]>(() => loadValidated(KEYS.todos, [], isTodoArray));
   const [todoInput, setTodoInput] = useState('');
   const [todoPriority, setTodoPriority] = useState<'low' | 'medium' | 'high'>('medium');
   const [todoFilter, setTodoFilter] = useState<'all' | 'active' | 'done'>('all');
 
   // Notes
   const [notes, setNotes] = useState<NoteItem[]>(() =>
-    loadJson(KEYS.notes, [
-      {
-        id: 'welcome-note',
-        title: lang === 'es' ? 'Nota rápida' : 'Quick Note',
-        body: '',
-        updatedAt: Date.now(),
-      },
-    ])
+    loadValidated(
+      KEYS.notes,
+      [
+        {
+          id: 'welcome-note',
+          title: lang === 'es' ? 'Nota rápida' : 'Quick Note',
+          body: '',
+          updatedAt: Date.now(),
+        },
+      ],
+      isNoteArray
+    )
   );
   const [activeNoteId, setActiveNoteId] = useState<string>(() => notes[0]?.id || 'welcome-note');
 
@@ -87,14 +134,16 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
   const [listOut, setListOut] = useState('');
 
   // Idea Organizer
-  const [ideas, setIdeas] = useState<IdeaItem[]>(() => loadJson(KEYS.ideas, []));
+  const [ideas, setIdeas] = useState<IdeaItem[]>(() => loadValidated(KEYS.ideas, [], isIdeaArray));
   const [ideaInput, setIdeaInput] = useState('');
 
   // Pomodoro
   const [pomoMode, setPomoMode] = useState<'focus' | 'short' | 'long'>('focus');
   const [pomoLeft, setPomoLeft] = useState(25 * 60);
   const [pomoRunning, setPomoRunning] = useState(false);
-  const [pomoCount, setPomoCount] = useState<number>(() => loadJson(KEYS.pomo, 0));
+  const [pomoCount, setPomoCount] = useState<number>(() =>
+    loadValidated(KEYS.pomo, 0, isSafeCount)
+  );
 
   useEffect(() => {
     localStorage.setItem(KEYS.todos, JSON.stringify(todos));
@@ -121,7 +170,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
           playChime();
           if (pomoMode === 'focus') {
             setPomoCount((c) => c + 1);
-            onAction('Pomodoro focus completed');
+            onActionRef.current('Pomodoro focus completed');
           }
           return 0;
         }
@@ -129,7 +178,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [pomoRunning, pomoMode, onAction]);
+  }, [pomoRunning, pomoMode]);
 
   if (toolId === 'prod-todo') {
     const addTodo = (e: React.FormEvent) => {
@@ -158,12 +207,12 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
             value={todoInput}
             onChange={(e) => setTodoInput(e.target.value)}
             placeholder={lang === 'es' ? 'Nueva tarea...' : 'New task...'}
-            className="flex-1 min-h-[46px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] px-3.5 text-sm text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+            className="flex-1 min-h-[46px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] px-3.5 text-sm text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
           />
           <select
             value={todoPriority}
             onChange={(e) => setTodoPriority(e.target.value as 'low' | 'medium' | 'high')}
-            className="min-h-[46px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] px-2.5 text-xs font-medium text-[#263653] dark:text-white"
+            className="min-h-[46px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] px-2.5 text-xs font-medium text-[#242336] dark:text-white"
           >
             <option value="high">{lang === 'es' ? 'Alta' : 'High'}</option>
             <option value="medium">{lang === 'es' ? 'Media' : 'Med'}</option>
@@ -171,7 +220,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
           </select>
           <button
             type="submit"
-            className="min-h-[46px] min-w-[46px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white flex items-center justify-center transition-colors"
+            className="min-h-[46px] min-w-[46px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white flex items-center justify-center transition-colors"
             aria-label="Add task"
           >
             <Plus className="w-5 h-5" />
@@ -179,7 +228,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
         </form>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+          <div className="flex gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
             {(
               [
                 { id: 'all', label: lang === 'es' ? 'Todas' : 'All' },
@@ -193,8 +242,8 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                 onClick={() => setTodoFilter(f.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
                   todoFilter === f.id
-                    ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                    : 'text-slate-500 dark:text-slate-300'
+                    ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                    : 'text-[#626477] dark:text-[#C4C4D0]'
                 }`}
               >
                 {f.label}
@@ -205,16 +254,16 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
             <button
               type="button"
               onClick={() => setTodos((prev) => prev.filter((x) => !x.done))}
-              className="text-xs text-[#E14D6A] dark:text-[#FF718B] hover:underline"
+              className="text-xs text-[#D64A2E] dark:text-[#FF8066] hover:underline"
             >
               {lang === 'es' ? 'Limpiar hechas' : 'Clear done'}
             </button>
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] divide-y divide-slate-100 dark:divide-[#2F4164]">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] divide-y divide-[#E5E7F0]/70 dark:divide-[#2D2D38]">
           {filtered.length === 0 ? (
-            <p className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            <p className="p-6 text-center text-xs text-[#626477] dark:text-[#C4C4D0]">
               {lang === 'es' ? 'No hay tareas en esta vista.' : 'No tasks in this view.'}
             </p>
           ) : (
@@ -232,17 +281,17 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                   <div
                     className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                       item.done
-                        ? 'bg-[#20C9C3] border-[#20C9C3] text-white'
-                        : 'border-slate-300 dark:border-[#2F4164]'
+                        ? 'bg-[#43C6B7] border-[#43C6B7] dark:bg-[#5EEAD4] dark:border-[#5EEAD4] text-[#242336]'
+                        : 'border-[#E5E7F0] dark:border-[#2D2D38]'
                     }`}
                   >
                     {item.done && <Check className="w-3.5 h-3.5" />}
                   </div>
                   <div className="min-w-0">
-                    <p className={`text-sm truncate ${item.done ? 'line-through text-slate-400' : 'text-[#263653] dark:text-white'}`}>
+                    <p className={`text-sm truncate ${item.done ? 'line-through text-[#626477] dark:text-[#C4C4D0]' : 'text-[#242336] dark:text-white'}`}>
                       {item.text}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-[#626477] dark:text-[#C4C4D0]">
                       {item.priority === 'high'
                         ? lang === 'es'
                           ? 'Prioridad alta'
@@ -260,7 +309,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                 <button
                   type="button"
                   onClick={() => setTodos((prev) => prev.filter((x) => x.id !== item.id))}
-                  className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#E14D6A] dark:text-[#FF718B]"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center text-[#D64A2E] dark:text-[#FF8066]"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -299,7 +348,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
           <button
             type="button"
             onClick={addNote}
-            className="min-h-[40px] px-3 rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+            className="min-h-[40px] px-3 rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>{lang === 'es' ? 'Nueva' : 'New'}</span>
@@ -311,8 +360,8 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
               onClick={() => setActiveNoteId(n.id)}
               className={`min-h-[40px] px-3 rounded-xl text-xs font-medium border shrink-0 max-w-[160px] truncate transition-colors ${
                 active?.id === n.id
-                  ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                  : 'border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] text-[#263653] dark:text-slate-200'
+                  ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                  : 'border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-[#C4C4D0]'
               }`}
             >
               {n.title || (lang === 'es' ? 'Sin título' : 'Untitled')}
@@ -321,22 +370,22 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
         </div>
 
         {active && (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-3">
+          <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-3">
             <input
               type="text"
               value={active.title}
               onChange={(e) => updateActive({ title: e.target.value })}
               placeholder={lang === 'es' ? 'Título de la nota' : 'Note title'}
-              className="w-full text-base font-semibold text-[#263653] dark:text-white bg-transparent border-b border-slate-100 dark:border-[#2F4164] pb-2 focus:outline-none"
+              className="w-full text-base font-semibold text-[#242336] dark:text-white bg-transparent border-b border-[#E5E7F0]/70 dark:border-[#2D2D38] pb-2 focus:outline-none"
             />
             <textarea
               rows={8}
               value={active.body}
               onChange={(e) => updateActive({ body: e.target.value })}
               placeholder={lang === 'es' ? 'Escribe tus apuntes aquí (guardado automático)...' : 'Write your notes here (auto-saved)...'}
-              className="w-full text-sm leading-relaxed text-[#263653] dark:text-slate-100 bg-transparent focus:outline-none resize-y"
+              className="w-full text-sm leading-relaxed text-[#242336] dark:text-white bg-transparent focus:outline-none resize-y"
             />
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-[#2F4164]">
+            <div className="flex items-center justify-between pt-2 border-t border-[#E5E7F0]/70 dark:border-[#2D2D38]">
               <div className="flex gap-2">
                 <button
                   type="button"
@@ -346,7 +395,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                       `${active.title || 'note'}.md`
                     )
                   }
-                  className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-[#2F4164] text-xs font-medium inline-flex items-center gap-1.5"
+                  className="min-h-[38px] px-3 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-xs font-medium inline-flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Markdown</span>
@@ -358,7 +407,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                     setCopied(true);
                     setTimeout(() => setCopied(false), 1500);
                   }}
-                  className="min-h-[38px] px-3 rounded-xl border border-slate-200 dark:border-[#2F4164] text-xs font-medium inline-flex items-center gap-1.5"
+                  className="min-h-[38px] px-3 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-xs font-medium inline-flex items-center gap-1.5"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copied ? t.copied : t.copy}</span>
@@ -372,7 +421,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                     setNotes(remaining);
                     setActiveNoteId(remaining[0].id);
                   }}
-                  className="min-h-[38px] px-2.5 text-[#E14D6A] dark:text-[#FF718B] text-xs font-medium"
+                  className="min-h-[38px] px-2.5 text-[#D64A2E] dark:text-[#FF8066] text-xs font-medium"
                 >
                   {lang === 'es' ? 'Eliminar' : 'Delete'}
                 </button>
@@ -407,7 +456,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
           value={listRaw}
           onChange={(e) => setListRaw(e.target.value)}
           placeholder={lang === 'es' ? 'Un elemento por línea...' : 'One item per line...'}
-          className="w-full rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 text-sm text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+          className="w-full rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 text-sm text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
         />
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {[
@@ -421,15 +470,15 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
               key={btn.id}
               type="button"
               onClick={() => transformList(btn.id as 'numbered' | 'bullet' | 'check' | 'sort' | 'dedupe')}
-              className="min-h-[42px] px-3 rounded-xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] hover:border-[#7957E8] dark:hover:border-[#20C9C3] text-xs font-semibold text-[#263653] dark:text-white transition-colors"
+              className="min-h-[42px] px-3 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] hover:border-[#7652D6] dark:hover:border-[#A78BFA] text-xs font-semibold text-[#242336] dark:text-white transition-colors"
             >
               {btn.label}
             </button>
           ))}
         </div>
         {listOut && (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-3">
-            <pre className="text-sm whitespace-pre-wrap font-sans text-[#263653] dark:text-slate-100">{listOut}</pre>
+          <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-3">
+            <pre className="text-sm whitespace-pre-wrap font-sans text-[#242336] dark:text-white">{listOut}</pre>
             <button
               type="button"
               onClick={async () => {
@@ -437,7 +486,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
-              className="w-full min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="w-full min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? t.copied : t.copy}</span>
@@ -471,11 +520,11 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
             value={ideaInput}
             onChange={(e) => setIdeaInput(e.target.value)}
             placeholder={lang === 'es' ? 'Escribe una idea rápida...' : 'Capture an idea...'}
-            className="flex-1 min-h-[46px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] px-3.5 text-sm text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+            className="flex-1 min-h-[46px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] px-3.5 text-sm text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
           />
           <button
             type="submit"
-            className="min-h-[46px] px-4 rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold transition-colors"
+            className="min-h-[46px] px-4 rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold transition-colors"
           >
             {lang === 'es' ? 'Guardar' : 'Save'}
           </button>
@@ -487,23 +536,23 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
             return (
               <div
                 key={st.id}
-                className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-3.5 space-y-2.5"
+                className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-3.5 space-y-2.5"
               >
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#626477] dark:text-[#C4C4D0]">
                   <span>{st.label}</span>
-                  <span className="tabular-nums text-slate-400">{list.length}</span>
+                  <span className="tabular-nums text-[#626477] dark:text-[#C4C4D0]">{list.length}</span>
                 </div>
                 {list.length === 0 ? (
-                  <p className="text-xs text-slate-400 py-3">
+                  <p className="text-xs text-[#626477] dark:text-[#C4C4D0] py-3">
                     {lang === 'es' ? 'Sin ideas aquí' : 'Empty'}
                   </p>
                 ) : (
                   list.map((idea) => (
                     <div
                       key={idea.id}
-                      className="rounded-xl bg-[#F7F8FC] dark:bg-[#131C2F] border border-slate-100 dark:border-[#2F4164] p-3 space-y-2"
+                      className="rounded-xl bg-[#F8F9FC] dark:bg-[#141419] border border-[#E5E7F0]/70 dark:border-[#2D2D38] p-3 space-y-2"
                     >
-                      <p className="text-sm text-[#263653] dark:text-slate-100">{idea.text}</p>
+                      <p className="text-sm text-[#242336] dark:text-white">{idea.text}</p>
                       <div className="flex items-center justify-between gap-2">
                         <select
                           value={idea.stage}
@@ -516,7 +565,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                               )
                             )
                           }
-                          className="text-[11px] rounded-lg border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] px-2 py-1 text-[#263653] dark:text-white"
+                          className="text-[11px] rounded-lg border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] px-2 py-1 text-[#242336] dark:text-white"
                         >
                           {stages.map((opt) => (
                             <option key={opt.id} value={opt.id}>
@@ -527,7 +576,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
                         <button
                           type="button"
                           onClick={() => setIdeas((prev) => prev.filter((x) => x.id !== idea.id))}
-                          className="text-[#E14D6A] dark:text-[#FF718B] p-1"
+                          className="text-[#D64A2E] dark:text-[#FF8066] p-1"
                           aria-label="Delete idea"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -555,8 +604,8 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
   const pSec = pomoLeft % 60;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-6 space-y-5">
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+    <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-6 space-y-5">
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
         {[
           { id: 'focus', label: lang === 'es' ? 'Enfoque 25m' : 'Focus 25m' },
           { id: 'short', label: lang === 'es' ? 'Pausa 5m' : 'Break 5m' },
@@ -568,8 +617,8 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
             onClick={() => switchPomo(m.id as 'focus' | 'short' | 'long')}
             className={`min-h-[40px] rounded-lg text-xs font-medium ${
               pomoMode === m.id
-                ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                : 'text-slate-500 dark:text-slate-300'
+                ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                : 'text-[#626477] dark:text-[#C4C4D0]'
             }`}
           >
             {m.label}
@@ -577,7 +626,7 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
         ))}
       </div>
 
-      <div className="text-center font-mono text-5xl sm:text-6xl font-bold text-[#263653] dark:text-white tabular-nums py-4">
+      <div className="text-center font-mono text-5xl sm:text-6xl font-bold text-[#242336] dark:text-white tabular-nums py-4">
         {String(pMin).padStart(2, '0')}:{String(pSec).padStart(2, '0')}
       </div>
 
@@ -587,8 +636,8 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
           onClick={() => setPomoRunning(!pomoRunning)}
           className={`flex-1 min-h-[48px] rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors ${
             pomoRunning
-              ? 'bg-[#FF718B] hover:bg-[#E85C76] text-white'
-              : 'bg-[#7957E8] hover:bg-[#6745D6] text-white'
+              ? 'bg-[#FF8066] hover:bg-[#E86B52] text-white'
+              : 'bg-[#7652D6] hover:bg-[#6542C4] text-white'
           }`}
         >
           {pomoRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -599,15 +648,15 @@ export const ProductivityTools: React.FC<ProductivityToolsProps> = ({
         <button
           type="button"
           onClick={() => switchPomo(pomoMode)}
-          className="min-h-[48px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200"
+          className="min-h-[48px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]"
         >
           <RotateCcw className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="pt-3 border-t border-slate-100 dark:border-[#2F4164] flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+      <div className="pt-3 border-t border-[#E5E7F0]/70 dark:border-[#2D2D38] flex items-center justify-between text-xs text-[#626477] dark:text-[#C4C4D0]">
         <span>{lang === 'es' ? 'Sesiones completadas' : 'Completed sessions'}</span>
-        <span className="font-mono font-bold text-[#263653] dark:text-white tabular-nums">
+        <span className="font-mono font-bold text-[#242336] dark:text-white tabular-nums">
           {pomoCount}
         </span>
       </div>

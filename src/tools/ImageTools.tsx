@@ -74,6 +74,19 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
     setOutBlob(null);
     setOutUrl(null);
 
+    const MAX_IMAGE_BYTES = 35 * 1024 * 1024;
+    if (picked.size === 0) {
+      setError(lang === 'es' ? 'El archivo de imagen está vacío.' : 'Selected image file is empty.');
+      return;
+    }
+    if (picked.size > MAX_IMAGE_BYTES) {
+      setError(
+        lang === 'es'
+          ? 'La imagen supera el límite seguro de 35 MB para procesamiento en navegador.'
+          : 'Image exceeds the safe 35 MB browser processing limit.'
+      );
+      return;
+    }
     if (!picked.type.startsWith('image/')) {
       setError(lang === 'es' ? 'Selecciona un archivo de imagen válido.' : 'Select a valid image file.');
       return;
@@ -223,7 +236,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
       );
 
       const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-      const nextName = `${baseName}-everytool.${ext}`;
+      const nextName = `${baseName}-zyvoria.${ext}`;
       if (outUrl) URL.revokeObjectURL(outUrl);
       setOutBlob(blob);
       setOutUrl(URL.createObjectURL(blob));
@@ -249,27 +262,27 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="w-full min-h-[116px] rounded-2xl border-2 border-dashed border-slate-300 dark:border-[#2F4164] hover:border-[#20C9C3] dark:hover:border-[#20C9C3] bg-white dark:bg-[#1D2942] p-5 flex flex-col items-center justify-center gap-2 text-center transition-colors shadow-xs"
+        className="w-full min-h-[116px] rounded-2xl border-2 border-dashed border-[#E5E7F0] dark:border-[#2D2D38] hover:border-[#43C6B7] dark:hover:border-[#43C6B7] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 flex flex-col items-center justify-center gap-2 text-center transition-colors shadow-xs"
       >
-        <div className="w-11 h-11 rounded-xl bg-[#20C9C3]/14 dark:bg-[#20C9C3]/20 text-[#0E948E] dark:text-[#43DDD7] flex items-center justify-center">
+        <div className="w-11 h-11 rounded-xl bg-[#43C6B7]/14 dark:bg-[#43C6B7]/20 text-[#0F8C7E] dark:text-[#5EEAD4] flex items-center justify-center">
           <ImagePlus className="w-5 h-5" />
         </div>
-        <span className="text-sm font-semibold text-[#263653] dark:text-white">
+        <span className="text-sm font-semibold text-[#242336] dark:text-white">
           {file ? file.name : t.selectFiles}
         </span>
-        <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+        <span className="text-xs text-[#626477] dark:text-[#C4C4D0] tabular-nums">
           {file ? `${natW} × ${natH} px · ${formatBytes(file.size)}` : 'JPG, PNG, WEBP'}
         </span>
       </button>
 
       {srcUrl && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           {/* Preview with crop overlay when in img-crop */}
-          <div className="relative mx-auto max-w-md overflow-hidden rounded-xl bg-[#F7F8FC] dark:bg-[#131C2F] flex items-center justify-center">
+          <div className="relative mx-auto max-w-md overflow-hidden rounded-xl bg-[#F8F9FC] dark:bg-[#141419] flex items-center justify-center">
             <img src={srcUrl} alt="Preview" className="max-h-64 w-auto object-contain block" />
             {toolId === 'img-crop' && (
               <div
-                className="absolute border-2 border-[#20C9C3] bg-[#20C9C3]/15 pointer-events-none"
+                className="absolute border-2 border-[#43C6B7] bg-[#43C6B7]/15 pointer-events-none"
                 style={{
                   left: `${cropX}%`,
                   top: `${cropY}%`,
@@ -283,7 +296,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
           {toolId === 'img-compress' && (
             <div className="space-y-4">
               <div>
-                <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                <div className="flex justify-between text-xs font-medium text-[#242336] dark:text-[#C4C4D0] mb-1.5">
                   <span>{lang === 'es' ? 'Calidad de compresión' : 'Compression quality'}</span>
                   <span className="tabular-nums">{Math.round(quality * 100)}%</span>
                 </div>
@@ -294,14 +307,14 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                   step={0.05}
                   value={quality}
                   onChange={(e) => setQuality(parseFloat(e.target.value))}
-                  className="w-full accent-[#7957E8]"
+                  className="w-full accent-[#7652D6]"
                 />
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-600 dark:text-slate-400">
+                <span className="text-xs text-[#626477] dark:text-[#C4C4D0]">
                   {lang === 'es' ? 'Formato optimizado' : 'Optimized format'}
                 </span>
-                <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+                <div className="flex gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
                   {(['image/jpeg', 'image/webp'] as const).map((fmt) => (
                     <button
                       key={fmt}
@@ -309,8 +322,8 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                       onClick={() => setCompressFormat(fmt)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
                         compressFormat === fmt
-                          ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                          : 'text-slate-500 dark:text-slate-300'
+                          ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                          : 'text-[#626477] dark:text-[#C4C4D0]'
                       }`}
                     >
                       {fmt === 'image/jpeg' ? 'JPG' : 'WEBP'}
@@ -325,7 +338,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                     {lang === 'es' ? 'Ancho (px)' : 'Width (px)'}
                   </label>
                   <input
@@ -334,11 +347,11 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                     max={8000}
                     value={targetW}
                     onChange={(e) => handleWidthChange(parseInt(e.target.value, 10))}
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm tabular-nums text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm tabular-nums text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">
+                  <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                     {lang === 'es' ? 'Alto (px)' : 'Height (px)'}
                   </label>
                   <input
@@ -347,16 +360,16 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                     max={8000}
                     value={targetH}
                     onChange={(e) => handleHeightChange(parseInt(e.target.value, 10))}
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm tabular-nums text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm tabular-nums text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
                   />
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setLockRatio(!lockRatio)}
-                className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 min-h-[40px]"
+                className="inline-flex items-center gap-2 text-xs font-medium text-[#242336] dark:text-[#C4C4D0] min-h-[40px]"
               >
-                {lockRatio ? <Lock className="w-3.5 h-3.5 text-[#7957E8] dark:text-[#C5B3FF]" /> : <Unlock className="w-3.5 h-3.5" />}
+                {lockRatio ? <Lock className="w-3.5 h-3.5 text-[#7652D6] dark:text-[#A78BFA]" /> : <Unlock className="w-3.5 h-3.5" />}
                 <span>
                   {lockRatio
                     ? lang === 'es'
@@ -383,7 +396,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                     key={p.label}
                     type="button"
                     onClick={() => applyCropPreset(p.ratio)}
-                    className="px-3 py-1.5 min-h-[38px] rounded-xl border border-slate-200 dark:border-[#2F4164] text-xs font-medium text-[#263653] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#263653]"
+                    className="px-3 py-1.5 min-h-[38px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-xs font-medium text-[#242336] dark:text-[#C4C4D0] hover:bg-[#F8F9FC] dark:hover:bg-[#272731]"
                   >
                     {p.label}
                   </button>
@@ -391,7 +404,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
               </div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
-                  <span className="text-slate-600 dark:text-slate-400">X ({cropX}%)</span>
+                  <span className="text-[#626477] dark:text-[#C4C4D0]">X ({cropX}%)</span>
                   <input
                     type="range"
                     min={0}
@@ -402,11 +415,11 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                       setCropX(v);
                       if (v + cropW > 100) setCropW(100 - v);
                     }}
-                    className="w-full accent-[#7957E8]"
+                    className="w-full accent-[#7652D6]"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-600 dark:text-slate-400">Y ({cropY}%)</span>
+                  <span className="text-[#626477] dark:text-[#C4C4D0]">Y ({cropY}%)</span>
                   <input
                     type="range"
                     min={0}
@@ -417,11 +430,11 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                       setCropY(v);
                       if (v + cropH > 100) setCropH(100 - v);
                     }}
-                    className="w-full accent-[#7957E8]"
+                    className="w-full accent-[#7652D6]"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-600 dark:text-slate-400">
+                  <span className="text-[#626477] dark:text-[#C4C4D0]">
                     {lang === 'es' ? 'Ancho' : 'Width'} ({cropW}%)
                   </span>
                   <input
@@ -430,11 +443,11 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                     max={100 - cropX}
                     value={cropW}
                     onChange={(e) => setCropW(Number(e.target.value))}
-                    className="w-full accent-[#7957E8]"
+                    className="w-full accent-[#7652D6]"
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-600 dark:text-slate-400">
+                  <span className="text-[#626477] dark:text-[#C4C4D0]">
                     {lang === 'es' ? 'Alto' : 'Height'} ({cropH}%)
                   </span>
                   <input
@@ -443,7 +456,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                     max={100 - cropY}
                     value={cropH}
                     onChange={(e) => setCropH(Number(e.target.value))}
-                    className="w-full accent-[#7957E8]"
+                    className="w-full accent-[#7652D6]"
                   />
                 </label>
               </div>
@@ -465,8 +478,8 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                   onClick={() => setConvertFormat(item.mime)}
                   className={`min-h-[44px] rounded-xl text-sm font-semibold border transition-colors ${
                     convertFormat === item.mime
-                      ? 'bg-[#7957E8] text-white border-[#7957E8]'
-                      : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                      ? 'bg-[#7652D6] text-white border-[#7652D6]'
+                      : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
                   }`}
                 >
                   {item.label}
@@ -485,8 +498,8 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                     onClick={() => setPresetId(p.id)}
                     className={`min-h-[44px] p-2.5 rounded-xl border text-left text-xs transition-colors ${
                       presetId === p.id
-                        ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                        : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                        ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                        : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
                     }`}
                   >
                     <div className="font-semibold">{p.label}</div>
@@ -496,12 +509,12 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                   </button>
                 ))}
               </div>
-              <div className="flex gap-2 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+              <div className="flex gap-2 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
                 <button
                   type="button"
                   onClick={() => setFitMode('cover')}
                   className={`flex-1 min-h-[38px] rounded-lg text-xs font-medium ${
-                    fitMode === 'cover' ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                    fitMode === 'cover' ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
                   }`}
                 >
                   {lang === 'es' ? 'Rellenar (recortar sobrante)' : 'Cover (fill frame)'}
@@ -510,7 +523,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
                   type="button"
                   onClick={() => setFitMode('contain')}
                   className={`flex-1 min-h-[38px] rounded-lg text-xs font-medium ${
-                    fitMode === 'contain' ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                    fitMode === 'contain' ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
                   }`}
                 >
                   {lang === 'es' ? 'Ajustar completa' : 'Contain (keep full)'}
@@ -520,7 +533,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
           )}
 
           {toolId === 'img-strip-exif' && (
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-xs text-[#626477] dark:text-[#C4C4D0] leading-relaxed">
               {lang === 'es'
                 ? 'La imagen se volverá a codificar píxel por píxel en tu dispositivo, eliminando ubicación GPS, modelo de cámara, fecha original y etiquetas EXIF.'
                 : 'Your image will be re-encoded pixel-by-pixel on your device, stripping GPS coordinates, camera model, timestamps, and EXIF metadata.'}
@@ -531,7 +544,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
             type="button"
             disabled={processing}
             onClick={processImage}
-            className="w-full min-h-[48px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white font-semibold text-sm transition-colors shadow-sm"
+            className="w-full min-h-[48px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white font-semibold text-sm transition-colors shadow-sm"
           >
             {processing ? t.processing : t.process}
           </button>
@@ -539,20 +552,20 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
       )}
 
       {error && (
-        <div className="rounded-2xl border border-[#FF718B]/40 bg-[#FF718B]/10 p-4 flex items-center gap-3 text-sm text-[#C83755] dark:text-[#FF9EB0]">
+        <div className="rounded-2xl border border-[#FF8066]/40 bg-[#FF8066]/10 p-4 flex items-center gap-3 text-sm text-[#D64A2E] dark:text-[#FF8066]">
           <AlertCircle className="w-5 h-5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {outBlob && outUrl && file && (
-        <div className="rounded-2xl border border-[#20C9C3]/40 bg-[#20C9C3]/10 p-4 space-y-3">
+        <div className="rounded-2xl border border-[#43C6B7]/40 bg-[#43C6B7]/10 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[#0E948E] dark:text-[#43DDD7]">
+            <div className="flex items-center gap-2 text-[#0F8C7E] dark:text-[#5EEAD4]">
               <CheckCircle2 className="w-5 h-5" />
               <span className="text-sm font-semibold">{t.successTitle}</span>
             </div>
-            <div className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+            <div className="text-xs text-[#626477] dark:text-[#C4C4D0] tabular-nums">
               {formatBytes(file.size)} → {formatBytes(outBlob.size)}
               {outBlob.size < file.size &&
                 ` (-${Math.round((1 - outBlob.size / file.size) * 100)}%)`}
@@ -562,14 +575,14 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
           <img
             src={outUrl}
             alt={outName}
-            className="w-full max-h-56 object-contain rounded-xl bg-white dark:bg-[#131C2F] border border-slate-200 dark:border-[#2F4164]"
+            className="w-full max-h-56 object-contain rounded-xl bg-white dark:bg-[#141419] border border-[#E5E7F0] dark:border-[#2D2D38]"
           />
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => downloadBlob(outBlob, outName)}
-              className="flex-1 min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+              className="flex-1 min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
             >
               <Download className="w-4 h-4" />
               <span>{t.download}</span>
@@ -577,7 +590,7 @@ export const ImageTools: React.FC<ImageToolsProps> = ({ toolId, lang, onAction }
             <button
               type="button"
               onClick={() => shareFileOrFallback(outBlob, outName, outName)}
-              className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] text-[#263653] dark:text-slate-200 text-sm font-medium inline-flex items-center gap-2"
+              className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-[#C4C4D0] text-sm font-medium inline-flex items-center gap-2"
             >
               <Share2 className="w-4 h-4" />
               <span>{t.share}</span>

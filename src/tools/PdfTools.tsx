@@ -81,7 +81,10 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
     setError(null);
     clearState();
 
-    // Validate file types & non-empty
+    const MAX_PDF_BYTES = 60 * 1024 * 1024;
+    const MAX_IMG_BYTES = 35 * 1024 * 1024;
+
+    // Validate file types, non-empty, and safe memory limits
     const valid: File[] = [];
     for (const f of selected) {
       if (f.size === 0) {
@@ -101,12 +104,28 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
           );
           return;
         }
+        if (f.size > MAX_IMG_BYTES) {
+          setError(
+            lang === 'es'
+              ? `"${f.name}" supera el límite seguro de 35 MB en navegador.`
+              : `"${f.name}" exceeds the safe 35 MB browser memory limit.`
+          );
+          return;
+        }
       } else {
         if (f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf')) {
           setError(
             lang === 'es'
               ? `"${f.name}" no es un archivo PDF válido.`
               : `"${f.name}" is not a valid PDF file.`
+          );
+          return;
+        }
+        if (f.size > MAX_PDF_BYTES) {
+          setError(
+            lang === 'es'
+              ? `"${f.name}" supera el límite seguro de 60 MB para procesamiento local en navegador.`
+              : `"${f.name}" exceeds the safe 60 MB limit for local browser processing.`
           );
           return;
         }
@@ -207,7 +226,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
         }
         const outBytes = await merged.save({ useObjectStreams: true });
         const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-        setResults([{ name: 'everytool-merged.pdf', blob }]);
+        setResults([{ name: 'zyvoria-merged.pdf', blob }]);
         onAction(`${files.length} PDFs -> ${formatBytes(blob.size)}`);
       } else if (toolId === 'pdf-split') {
         const bytes = await files[0].arrayBuffer();
@@ -283,7 +302,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
         setProgress(90);
         const outBytes = await outDoc.save();
         const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-        setResults([{ name: 'everytool-extracted.pdf', blob }]);
+        setResults([{ name: 'zyvoria-extracted.pdf', blob }]);
         onAction(`${selectedPages.length} pages extracted`);
       } else if (toolId === 'pdf-rotate') {
         const bytes = await files[0].arrayBuffer();
@@ -301,7 +320,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
         setProgress(90);
         const outBytes = await doc.save();
         const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-        setResults([{ name: 'everytool-rotated.pdf', blob }]);
+        setResults([{ name: 'zyvoria-rotated.pdf', blob }]);
         onAction(`Rotated ${indices.length} pages ${rotateAngle}°`);
       } else if (toolId === 'pdf-compress') {
         const bytes = await files[0].arrayBuffer();
@@ -311,12 +330,12 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
           src.setAuthor('');
           src.setSubject('');
           src.setKeywords([]);
-          src.setProducer('EVERYTOOL');
-          src.setCreator('EVERYTOOL');
+          src.setProducer('Zyvoria');
+          src.setCreator('Zyvoria');
           setProgress(75);
           const outBytes = await src.save({ useObjectStreams: true, addDefaultPage: false });
           const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-          setResults([{ name: 'everytool-optimized.pdf', blob }]);
+          setResults([{ name: 'zyvoria-optimized.pdf', blob }]);
           onAction(`${formatBytes(files[0].size)} -> ${formatBytes(blob.size)}`);
         } else {
           // Visual raster compression via pdfjs-dist -> JPEG -> pdf-lib
@@ -354,7 +373,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
           }
           const outBytes = await outDoc.save({ useObjectStreams: true });
           const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-          setResults([{ name: 'everytool-compressed.pdf', blob }]);
+          setResults([{ name: 'zyvoria-compressed.pdf', blob }]);
           onAction(`${formatBytes(files[0].size)} -> ${formatBytes(blob.size)}`);
         }
       } else if (toolId === 'img-to-pdf') {
@@ -377,7 +396,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
         }
         const outBytes = await doc.save();
         const blob = new Blob([outBytes.buffer as ArrayBuffer], { type: 'application/pdf' });
-        setResults([{ name: 'everytool-images.pdf', blob }]);
+        setResults([{ name: 'zyvoria-images.pdf', blob }]);
         onAction(`${files.length} images -> PDF`);
       } else if (toolId === 'pdf-to-img') {
         const bytes = await files[0].arrayBuffer();
@@ -442,15 +461,15 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
       <button
         type="button"
         onClick={() => fileInputRef.current?.click()}
-        className="w-full min-h-[124px] rounded-2xl border-2 border-dashed border-slate-300 dark:border-[#2F4164] hover:border-[#7957E8] dark:hover:border-[#20C9C3] bg-white dark:bg-[#1D2942] p-6 flex flex-col items-center justify-center gap-2 text-center transition-colors shadow-xs"
+        className="w-full min-h-[124px] rounded-2xl border-2 border-dashed border-[#E5E7F0] dark:border-[#2D2D38] hover:border-[#7652D6] dark:hover:border-[#A78BFA] bg-[#FFFFFF] dark:bg-[#1D1D24] p-6 flex flex-col items-center justify-center gap-2 text-center transition-colors shadow-xs"
       >
-        <div className="w-11 h-11 rounded-xl bg-[#7957E8]/12 dark:bg-[#7957E8]/20 text-[#7957E8] dark:text-[#C5B3FF] flex items-center justify-center">
+        <div className="w-11 h-11 rounded-xl bg-[#7652D6]/12 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA] flex items-center justify-center">
           <FilePlus className="w-5 h-5" />
         </div>
-        <span className="text-sm font-semibold text-[#263653] dark:text-white">
+        <span className="text-sm font-semibold text-[#242336] dark:text-white">
           {t.selectFiles}
         </span>
-        <span className="text-xs text-slate-500 dark:text-slate-400">
+        <span className="text-xs text-[#626477] dark:text-[#C4C4D0]">
           {acceptsImages ? 'JPG, PNG, WEBP' : 'PDF'}
           {isMultiFile ? (lang === 'es' ? ' · Múltiples archivos' : ' · Multiple files') : ''}
         </span>
@@ -458,14 +477,14 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
 
       {/* Selected Files List */}
       {files.length > 0 && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] divide-y divide-slate-100 dark:divide-[#2F4164]">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] divide-y divide-[#E5E7F0]/70 dark:divide-[#2D2D38]">
           {files.map((file, idx) => (
             <div key={`${file.name}-${idx}`} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#263653] dark:text-white truncate">
+                <p className="text-sm font-medium text-[#242336] dark:text-white truncate">
                   {file.name}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                <p className="text-xs text-[#626477] dark:text-[#C4C4D0] tabular-nums">
                   {formatBytes(file.size)}
                   {pageCount !== null && files.length === 1
                     ? ` · ${pageCount} ${lang === 'es' ? 'páginas' : 'pages'}`
@@ -479,7 +498,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                       type="button"
                       onClick={() => moveFile(idx, -1)}
                       disabled={idx === 0}
-                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#263653] disabled:opacity-30"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#626477] dark:text-[#C4C4D0] hover:bg-[#F8F9FC] dark:hover:bg-[#272731] disabled:opacity-30"
                       aria-label="Move up"
                     >
                       <ArrowUp className="w-4 h-4" />
@@ -488,7 +507,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                       type="button"
                       onClick={() => moveFile(idx, 1)}
                       disabled={idx === files.length - 1}
-                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#263653] disabled:opacity-30"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#626477] dark:text-[#C4C4D0] hover:bg-[#F8F9FC] dark:hover:bg-[#272731] disabled:opacity-30"
                       aria-label="Move down"
                     >
                       <ArrowDown className="w-4 h-4" />
@@ -498,7 +517,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                 <button
                   type="button"
                   onClick={() => removeFile(idx)}
-                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#E14D6A] dark:text-[#FF718B] hover:bg-[#FF718B]/10"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#D64A2E] dark:text-[#FF8066] hover:bg-[#FF8066]/10"
                   aria-label="Remove file"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -511,15 +530,15 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
 
       {/* Tool-specific Options */}
       {files.length > 0 && toolId === 'pdf-split' && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
-          <div className="flex gap-2 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
+          <div className="flex gap-2 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
             <button
               type="button"
               onClick={() => setSplitMode('range')}
               className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium transition-colors ${
                 splitMode === 'range'
-                  ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                  : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               {lang === 'es' ? 'Dividir en 2 partes' : 'Split into 2 parts'}
@@ -529,8 +548,8 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
               onClick={() => setSplitMode('all')}
               className={`flex-1 min-h-[40px] rounded-lg text-xs font-medium transition-colors ${
                 splitMode === 'all'
-                  ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                  : 'text-slate-600 dark:text-slate-300'
+                  ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                  : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               {lang === 'es' ? 'Cada página por separado' : 'Every page separate'}
@@ -538,7 +557,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
           </div>
           {splitMode === 'range' && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-[#242336] dark:text-[#C4C4D0] mb-1.5">
                 {lang === 'es'
                   ? `Dividir después de la página (1 - ${(pageCount ?? 2) - 1}):`
                   : `Split after page (1 - ${(pageCount ?? 2) - 1}):`}
@@ -549,7 +568,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                 max={Math.max(1, (pageCount ?? 2) - 1)}
                 value={splitAtPage}
                 onChange={(e) => setSplitAtPage(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm tabular-nums text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm tabular-nums text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
               />
             </div>
           )}
@@ -557,8 +576,8 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
       )}
 
       {files.length > 0 && toolId === 'pdf-extract' && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-2">
-          <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-2">
+          <label className="block text-xs font-medium text-[#242336] dark:text-[#C4C4D0]">
             {lang === 'es'
               ? `Páginas o rangos a extraer (ej. 1, 3-5 · total ${pageCount ?? '?'})`
               : `Pages or ranges to extract (e.g. 1, 3-5 · total ${pageCount ?? '?'})`}
@@ -568,15 +587,15 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
             value={extractRange}
             onChange={(e) => setExtractRange(e.target.value)}
             placeholder="1, 3-5"
-            className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm font-mono text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+            className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm font-mono text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
           />
         </div>
       )}
 
       {files.length > 0 && toolId === 'pdf-rotate' && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           <div>
-            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
+            <span className="block text-xs font-medium text-[#242336] dark:text-[#C4C4D0] mb-2">
               {lang === 'es' ? 'Ángulo de rotación' : 'Rotation angle'}
             </span>
             <div className="grid grid-cols-3 gap-2">
@@ -587,8 +606,8 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                   onClick={() => setRotateAngle(deg)}
                   className={`min-h-[44px] rounded-xl text-sm font-medium border transition-colors tabular-nums ${
                     rotateAngle === deg
-                      ? 'bg-[#7957E8] text-white border-[#7957E8]'
-                      : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                      ? 'bg-[#7652D6] text-white border-[#7652D6]'
+                      : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
                   }`}
                 >
                   {deg}°
@@ -597,7 +616,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-[#242336] dark:text-[#C4C4D0] mb-1.5">
               {lang === 'es'
                 ? 'Páginas específicas (opcional, vacío = todas)'
                 : 'Specific pages (optional, blank = all)'}
@@ -607,22 +626,22 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
               value={rotateRange}
               onChange={(e) => setRotateRange(e.target.value)}
               placeholder={lang === 'es' ? 'Ej. 1, 2-4' : 'E.g. 1, 2-4'}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm font-mono text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm font-mono text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
             />
           </div>
         </div>
       )}
 
       {files.length > 0 && toolId === 'pdf-compress' && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setCompressMode('standard')}
               className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium border text-left transition-colors ${
                 compressMode === 'standard'
-                  ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                  : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                  ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                  : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
               }`}
             >
               {lang === 'es' ? 'Optimización estándar (conserva texto)' : 'Standard (preserves vector text)'}
@@ -632,8 +651,8 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
               onClick={() => setCompressMode('raster')}
               className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium border text-left transition-colors ${
                 compressMode === 'raster'
-                  ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                  : 'border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                  ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                  : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0]'
               }`}
             >
               {lang === 'es' ? 'Compresión visual máxima (escaneos)' : 'Max visual compression (scans)'}
@@ -641,7 +660,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
           </div>
           {compressMode === 'raster' && (
             <div>
-              <div className="flex justify-between text-xs text-slate-600 dark:text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                 <span>{lang === 'es' ? 'Calidad visual' : 'Visual quality'}</span>
                 <span className="tabular-nums font-medium">{Math.round(compressQuality * 100)}%</span>
               </div>
@@ -652,7 +671,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                 step={0.05}
                 value={compressQuality}
                 onChange={(e) => setCompressQuality(parseFloat(e.target.value))}
-                className="w-full accent-[#7957E8]"
+                className="w-full accent-[#7652D6]"
               />
             </div>
           )}
@@ -660,16 +679,16 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
       )}
 
       {files.length > 0 && toolId === 'img-to-pdf' && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 flex items-center justify-between gap-4">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 flex items-center justify-between gap-4">
+          <span className="text-xs font-medium text-[#242336] dark:text-[#C4C4D0]">
             {lang === 'es' ? 'Margen alrededor de cada foto' : 'Page margin around photos'}
           </span>
-          <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+          <div className="flex gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
             <button
               type="button"
               onClick={() => setImgMargin('small')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                imgMargin === 'small' ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                imgMargin === 'small' ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               {lang === 'es' ? 'Margen' : 'Margin'}
@@ -678,7 +697,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
               type="button"
               onClick={() => setImgMargin('none')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                imgMargin === 'none' ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                imgMargin === 'none' ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               {lang === 'es' ? 'Sin margen' : 'Full bleed'}
@@ -688,16 +707,16 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
       )}
 
       {files.length > 0 && toolId === 'pdf-to-img' && (
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 flex items-center justify-between gap-4">
-          <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 flex items-center justify-between gap-4">
+          <span className="text-xs font-medium text-[#242336] dark:text-[#C4C4D0]">
             {lang === 'es' ? 'Formato de salida' : 'Output format'}
           </span>
-          <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+          <div className="flex gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
             <button
               type="button"
               onClick={() => setPdfImgFormat('png')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                pdfImgFormat === 'png' ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                pdfImgFormat === 'png' ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               PNG
@@ -706,7 +725,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
               type="button"
               onClick={() => setPdfImgFormat('jpeg')}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
-                pdfImgFormat === 'jpeg' ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'
+                pdfImgFormat === 'jpeg' ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm' : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               JPG
@@ -722,7 +741,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
             type="button"
             disabled={processing}
             onClick={runProcess}
-            className="flex-1 min-h-[48px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+            className="flex-1 min-h-[48px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
           >
             {processing && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>{processing ? `${t.processing} (${progress}%)` : t.process}</span>
@@ -731,7 +750,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
             <button
               type="button"
               onClick={handleCancel}
-              className="min-h-[48px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200 text-sm font-medium flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-[#263653]"
+              className="min-h-[48px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0] text-sm font-medium flex items-center gap-1.5 hover:bg-[#F8F9FC] dark:hover:bg-[#272731]"
             >
               <X className="w-4 h-4" />
               <span>{t.cancel}</span>
@@ -741,9 +760,9 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
       )}
 
       {processing && (
-        <div className="w-full h-2 rounded-full bg-[#7957E8]/15 dark:bg-[#263653] overflow-hidden">
+        <div className="w-full h-2 rounded-full bg-[#7652D6]/15 dark:bg-[#272731] overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-[#7957E8] to-[#20C9C3] transition-all duration-150"
+            className="h-full bg-gradient-to-r from-[#7652D6] to-[#43C6B7] dark:from-[#A78BFA] dark:to-[#5EEAD4] transition-all duration-150"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -751,9 +770,9 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
 
       {/* Error Message */}
       {error && (
-        <div className="rounded-2xl border border-[#FF718B]/40 bg-[#FF718B]/10 p-4 flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-[#E14D6A] dark:text-[#FF8FA3] shrink-0 mt-0.5" />
-          <div className="text-sm text-[#263653] dark:text-white">
+        <div className="rounded-2xl border border-[#FF8066]/40 bg-[#FF8066]/10 p-4 flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 text-[#D64A2E] dark:text-[#FF8066] shrink-0 mt-0.5" />
+          <div className="text-sm text-[#242336] dark:text-white">
             <p className="font-semibold">{t.errorTitle}</p>
             <p className="mt-0.5 text-xs opacity-90">{error}</p>
           </div>
@@ -762,14 +781,14 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
 
       {/* Results */}
       {results.length > 0 && (
-        <div className="rounded-2xl border border-[#20C9C3]/40 bg-[#20C9C3]/10 p-4 space-y-3">
+        <div className="rounded-2xl border border-[#43C6B7]/40 bg-[#43C6B7]/10 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-[#0E948E] dark:text-[#43DDD7]">
+            <div className="flex items-center gap-2 text-[#0F8C7E] dark:text-[#5EEAD4]">
               <CheckCircle2 className="w-5 h-5" />
               <span className="text-sm font-semibold">{t.successTitle}</span>
             </div>
             {results.length === 1 && originalTotalSize > 0 && (
-              <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+              <span className="text-xs text-[#626477] dark:text-[#C4C4D0] tabular-nums">
                 {formatBytes(originalTotalSize)} → {formatBytes(results[0].blob.size)}
                 {results[0].blob.size < originalTotalSize &&
                   ` (-${Math.round((1 - results[0].blob.size / originalTotalSize) * 100)}%)`}
@@ -781,21 +800,21 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
             {results.map((res, idx) => (
               <div
                 key={`${res.name}-${idx}`}
-                className="rounded-xl bg-white dark:bg-[#1D2942] border border-slate-200/80 dark:border-[#2F4164] p-3 space-y-2.5"
+                className="rounded-xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] p-3 space-y-2.5"
               >
                 {res.previewUrl && (
                   <img
                     src={res.previewUrl}
                     alt={res.name}
-                    className="w-full h-40 object-contain rounded-lg bg-[#F7F8FC] dark:bg-[#131C2F]"
+                    className="w-full h-40 object-contain rounded-lg bg-[#F8F9FC] dark:bg-[#141419]"
                   />
                 )}
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#263653] dark:text-white truncate">
+                    <p className="text-xs font-semibold text-[#242336] dark:text-white truncate">
                       {res.name}
                     </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                    <p className="text-[11px] text-[#626477] dark:text-[#C4C4D0] tabular-nums">
                       {formatBytes(res.blob.size)}
                     </p>
                   </div>
@@ -803,7 +822,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                     <button
                       type="button"
                       onClick={() => downloadBlob(res.blob, res.name)}
-                      className="min-h-[40px] px-3 rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
+                      className="min-h-[40px] px-3 rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>{t.download}</span>
@@ -811,7 +830,7 @@ export const PdfTools: React.FC<PdfToolsProps> = ({ toolId, lang, onAction }) =>
                     <button
                       type="button"
                       onClick={() => shareFileOrFallback(res.blob, res.name, res.name)}
-                      className="min-h-[40px] min-w-[40px] rounded-xl border border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200 inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#263653]"
+                      className="min-h-[40px] min-w-[40px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0] inline-flex items-center justify-center hover:bg-[#F8F9FC] dark:hover:bg-[#272731]"
                       aria-label={t.share}
                     >
                       <Share2 className="w-4 h-4" />

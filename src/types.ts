@@ -2,7 +2,20 @@ export type Language = 'es' | 'en';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 
-export type NavTab = 'home' | 'categories' | 'favorites' | 'history' | 'settings';
+export type NavTab =
+  | 'home'
+  | 'categories'
+  | 'favorites'
+  | 'history'
+  | 'settings'
+  | 'privacy'
+  | 'cookies'
+  | 'terms'
+  | 'about'
+  | 'contact'
+  | 'not-found';
+
+export type ConsentChoice = 'unset' | 'accepted' | 'essential-only';
 
 export type CategoryId =
   | 'pdf'
@@ -14,6 +27,7 @@ export type CategoryId =
   | 'productivity';
 
 export type ToolId =
+  | 'doc-scanner'
   | 'doc-convert'
   | 'doc-merge'
   | 'doc-extract'

@@ -32,6 +32,19 @@ interface DigitalToolsProps {
   onAction: (summary: string) => void;
 }
 
+function getSafeHttpUrl(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 function secureRandomInt(max: number): number {
   const arr = new Uint32Array(1);
   crypto.getRandomValues(arr);
@@ -43,8 +56,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
   const [copied, setCopied] = useState(false);
 
   // QR Generator
-  const [qrText, setQrText] = useState('https://everytool.app');
-  const [qrDark, setQrDark] = useState('#0F172A');
+  const [qrText, setQrText] = useState('https://zyvoria.ai.studio');
+  const [qrDark, setQrDark] = useState('#242336');
   const [qrPngUrl, setQrPngUrl] = useState<string>('');
   const [qrSvg, setQrSvg] = useState<string>('');
 
@@ -281,6 +294,9 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [swRunning]);
 
+  const onActionRef = useRef(onAction);
+  onActionRef.current = onAction;
+
   // Countdown Timer loop
   useEffect(() => {
     if (!timerRunning) return;
@@ -290,14 +306,14 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
           setTimerRunning(false);
           setTimerDone(true);
           playChime();
-          onAction('Timer completed');
+          onActionRef.current('Timer completed');
           return 0;
         }
         return prev - 1;
       });
     }, 1000);
     return () => clearInterval(id);
-  }, [timerRunning, onAction]);
+  }, [timerRunning]);
 
   const copyValue = async (val: string) => {
     await navigator.clipboard.writeText(val);
@@ -310,21 +326,21 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
       if (!qrPngUrl) return;
       const res = await fetch(qrPngUrl);
       const blob = await res.blob();
-      downloadBlob(blob, 'everytool-qr.png');
+      downloadBlob(blob, 'zyvoria-qr.png');
       onAction('QR PNG downloaded');
     };
     const sharePng = async () => {
       if (!qrPngUrl) return;
       const res = await fetch(qrPngUrl);
       const blob = await res.blob();
-      await shareFileOrFallback(blob, 'everytool-qr.png', 'EVERYTOOL QR');
+      await shareFileOrFallback(blob, 'zyvoria-qr.png', 'Zyvoria QR');
     };
 
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-[#626477] dark:text-[#C4C4D0] mb-1.5">
               {lang === 'es' ? 'Enlace, texto o datos del QR' : 'URL, text, or QR content'}
             </label>
             <textarea
@@ -332,22 +348,22 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               value={qrText}
               onChange={(e) => setQrText(e.target.value)}
               placeholder="https://..."
-              className="w-full rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] p-3 text-sm text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+              className="w-full rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] p-3 text-sm text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
             />
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span className="text-xs font-medium text-[#626477] dark:text-[#C4C4D0]">
               {lang === 'es' ? 'Color del código' : 'Code color'}
             </span>
             <div className="flex items-center gap-2">
-              {['#0F172A', '#263653', '#7957E8', '#0E948E', '#E14D6A'].map((c) => (
+              {['#242336', '#7652D6', '#397BFA', '#0F8C7E', '#EF75B5'].map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setQrDark(c)}
                   className={`w-8 h-8 rounded-full border-2 transition-transform ${
-                    qrDark === c ? 'border-[#20C9C3] scale-110' : 'border-transparent'
+                    qrDark === c ? 'border-[#43C6B7] scale-110' : 'border-transparent'
                   }`}
                   style={{ backgroundColor: c }}
                   aria-label={`Color ${c}`}
@@ -358,13 +374,13 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
         </div>
 
         {qrPngUrl && (
-          <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-6 flex flex-col items-center gap-4">
-            <img src={qrPngUrl} alt="QR Code" className="w-52 h-52 rounded-xl border border-slate-100" />
+          <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-6 flex flex-col items-center gap-4">
+            <img src={qrPngUrl} alt="QR Code" className="w-52 h-52 rounded-xl border border-[#E5E7F0]" />
             <div className="flex flex-wrap gap-2 w-full">
               <button
                 type="button"
                 onClick={downloadPng}
-                className="flex-1 min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>PNG</span>
@@ -372,9 +388,9 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               <button
                 type="button"
                 onClick={() =>
-                  downloadBlob(new Blob([qrSvg], { type: 'image/svg+xml' }), 'everytool-qr.svg')
+                  downloadBlob(new Blob([qrSvg], { type: 'image/svg+xml' }), 'zyvoria-qr.svg')
                 }
-                className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm font-medium inline-flex items-center gap-2"
+                className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm font-medium inline-flex items-center gap-2"
               >
                 <Download className="w-4 h-4" />
                 <span>SVG</span>
@@ -382,7 +398,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               <button
                 type="button"
                 onClick={sharePng}
-                className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm font-medium inline-flex items-center gap-2"
+                className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm font-medium inline-flex items-center gap-2"
                 aria-label={t.share}
               >
                 <Share2 className="w-4 h-4" />
@@ -395,7 +411,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
   }
 
   if (toolId === 'dig-qr-read') {
-    const isUrl = qrDecoded && /^https?:\/\//i.test(qrDecoded);
+    const safeQrUrl = getSafeHttpUrl(qrDecoded);
 
     return (
       <div className="space-y-4">
@@ -407,8 +423,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
             onClick={scanning ? stopCamera : startCamera}
             className={`min-h-[48px] rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors ${
               scanning
-                ? 'bg-[#FF718B] hover:bg-[#E85C76] text-white'
-                : 'bg-[#7957E8] hover:bg-[#6745D6] text-white'
+                ? 'bg-[#FF8066] hover:bg-[#E86B52] text-white'
+                : 'bg-[#7652D6] hover:bg-[#6542C4] text-white'
             }`}
           >
             {scanning ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
@@ -426,7 +442,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
           <button
             type="button"
             onClick={() => qrFileRef.current?.click()}
-            className="min-h-[48px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] font-semibold text-sm text-[#263653] dark:text-white inline-flex items-center justify-center gap-2"
+            className="min-h-[48px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] font-semibold text-sm text-[#242336] dark:text-white inline-flex items-center justify-center gap-2"
           >
             <ImagePlus className="w-4 h-4" />
             <span>{lang === 'es' ? 'Subir imagen QR' : 'Upload QR image'}</span>
@@ -434,41 +450,41 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
         </div>
 
         {scanning && (
-          <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-[#2F4164] bg-black">
+          <div className="rounded-2xl overflow-hidden border border-[#E5E7F0] dark:border-[#2D2D38] bg-black">
             <video ref={videoRef} playsInline muted className="w-full max-h-80 object-cover" />
           </div>
         )}
 
         {qrError && (
-          <div className="rounded-2xl border border-[#FF718B]/40 bg-[#FF718B]/10 p-4 flex items-center gap-3 text-sm text-[#C83755] dark:text-[#FF9EB0]">
+          <div className="rounded-2xl border border-[#FF8066]/40 bg-[#FF8066]/10 p-4 flex items-center gap-3 text-sm text-[#D64A2E] dark:text-[#FF8066]">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <span>{qrError}</span>
           </div>
         )}
 
         {qrDecoded && (
-          <div className="rounded-2xl border border-[#20C9C3]/40 bg-[#20C9C3]/10 p-4 space-y-3">
-            <div className="text-xs font-semibold text-[#0E948E] dark:text-[#43DDD7]">
+          <div className="rounded-2xl border border-[#43C6B7]/40 bg-[#43C6B7]/10 p-4 space-y-3">
+            <div className="text-xs font-semibold text-[#0F8C7E] dark:text-[#5EEAD4]">
               {lang === 'es' ? 'Contenido detectado' : 'Decoded content'}
             </div>
-            <div className="rounded-xl bg-white dark:bg-[#1D2942] border border-slate-200 dark:border-[#2F4164] p-3 font-mono text-sm break-all text-[#263653] dark:text-white">
+            <div className="rounded-xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] p-3 font-mono text-sm break-all text-[#242336] dark:text-white">
               {qrDecoded}
             </div>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => copyValue(qrDecoded)}
-                className="flex-1 min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
               >
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? t.copied : t.copy}</span>
               </button>
-              {isUrl && (
+              {safeQrUrl && (
                 <a
-                  href={qrDecoded}
+                  href={safeQrUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] text-sm font-medium inline-flex items-center gap-2"
+                  className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] text-sm font-medium inline-flex items-center gap-2"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>{lang === 'es' ? 'Abrir' : 'Open'}</span>
@@ -487,21 +503,21 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
     const entropy = Math.round(pwLen * Math.log2(poolSize));
     const strength =
       entropy >= 80
-        ? { label: lang === 'es' ? 'Muy fuerte' : 'Very strong', color: 'text-[#0E948E] dark:text-[#43DDD7]' }
+        ? { label: lang === 'es' ? 'Muy fuerte' : 'Very strong', color: 'text-[#0F8C7E] dark:text-[#5EEAD4]' }
         : entropy >= 55
-        ? { label: lang === 'es' ? 'Fuerte' : 'Strong', color: 'text-[#7957E8] dark:text-[#C5B3FF]' }
-        : { label: lang === 'es' ? 'Moderada' : 'Moderate', color: 'text-[#E14D6A] dark:text-[#FF8FA3]' };
+        ? { label: lang === 'es' ? 'Fuerte' : 'Strong', color: 'text-[#7652D6] dark:text-[#A78BFA]' }
+        : { label: lang === 'es' ? 'Moderada' : 'Moderate', color: 'text-[#D64A2E] dark:text-[#FF8066]' };
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
-        <div className="rounded-xl bg-[#F7F8FC] dark:bg-[#131C2F] border border-slate-200 dark:border-[#2F4164] p-4 flex items-center justify-between gap-3">
-          <span className="font-mono text-base sm:text-lg font-semibold break-all select-all text-[#263653] dark:text-white">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
+        <div className="rounded-xl bg-[#F8F9FC] dark:bg-[#141419] border border-[#E5E7F0] dark:border-[#2D2D38] p-4 flex items-center justify-between gap-3">
+          <span className="font-mono text-base sm:text-lg font-semibold break-all select-all text-[#242336] dark:text-white">
             {password}
           </span>
           <button
             type="button"
             onClick={generatePassword}
-            className="min-w-[44px] min-h-[44px] rounded-xl hover:bg-slate-200 dark:hover:bg-[#263653] flex items-center justify-center shrink-0"
+            className="min-w-[44px] min-h-[44px] rounded-xl hover:bg-[#F8F9FC] dark:hover:bg-[#272731] flex items-center justify-center shrink-0"
             aria-label="Regenerate"
           >
             <RefreshCw className="w-4 h-4" />
@@ -509,7 +525,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
         </div>
 
         <div className="flex items-center justify-between text-xs">
-          <span className="text-slate-500 dark:text-slate-400">
+          <span className="text-[#626477] dark:text-[#C4C4D0]">
             {lang === 'es' ? 'Seguridad estimada' : 'Estimated strength'}
           </span>
           <span className={`font-semibold tabular-nums ${strength.color}`}>
@@ -519,8 +535,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
 
         <div>
           <div className="flex justify-between text-xs mb-1">
-            <span className="text-slate-600 dark:text-slate-300">{lang === 'es' ? 'Longitud' : 'Length'}</span>
-            <span className="font-mono font-semibold tabular-nums text-[#263653] dark:text-white">{pwLen}</span>
+            <span className="text-[#626477] dark:text-[#C4C4D0]">{lang === 'es' ? 'Longitud' : 'Length'}</span>
+            <span className="font-mono font-semibold tabular-nums text-[#242336] dark:text-white">{pwLen}</span>
           </div>
           <input
             type="range"
@@ -528,7 +544,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
             max={64}
             value={pwLen}
             onChange={(e) => setPwLen(Number(e.target.value))}
-            className="w-full accent-[#7957E8]"
+            className="w-full accent-[#7652D6]"
           />
         </div>
 
@@ -545,8 +561,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               onClick={() => opt.set(!opt.state)}
               className={`min-h-[42px] px-3 rounded-xl border text-left font-medium transition-colors ${
                 opt.state
-                  ? 'border-[#7957E8] bg-[#7957E8]/10 dark:bg-[#7957E8]/20 text-[#5D3FD3] dark:text-[#D1C4FF]'
-                  : 'border-slate-200 dark:border-[#2F4164] text-slate-500 dark:text-slate-400'
+                  ? 'border-[#7652D6] bg-[#7652D6]/10 dark:bg-[#A78BFA]/15 text-[#7652D6] dark:text-[#A78BFA]'
+                  : 'border-[#E5E7F0] dark:border-[#2D2D38] text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               {opt.label}
@@ -558,14 +574,14 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
           <button
             type="button"
             onClick={generatePassword}
-            className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm font-semibold text-[#263653] dark:text-white"
+            className="min-h-[44px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm font-semibold text-[#242336] dark:text-white"
           >
             {lang === 'es' ? 'Nueva clave' : 'Generate'}
           </button>
           <button
             type="button"
             onClick={() => copyValue(password)}
-            className="flex-1 min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             <span>{copied ? t.copied : t.copy}</span>
@@ -578,8 +594,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
   if (toolId === 'dig-random') {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
             {[
               { id: 'alpha', label: lang === 'es' ? 'Alfanumérico' : 'Alphanumeric' },
               { id: 'pin', label: 'PIN' },
@@ -592,8 +608,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
                 onClick={() => setRandMode(m.id as 'uuid' | 'alpha' | 'pin' | 'number')}
                 className={`min-h-[38px] rounded-lg text-xs font-medium ${
                   randMode === m.id
-                    ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                    : 'text-slate-500 dark:text-slate-300'
+                    ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                    : 'text-[#626477] dark:text-[#C4C4D0]'
                 }`}
               >
                 {m.label}
@@ -603,7 +619,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                 {lang === 'es' ? 'Cantidad' : 'Quantity'}
               </label>
               <input
@@ -612,13 +628,13 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
                 max={30}
                 value={randCount}
                 onChange={(e) => setRandCount(Math.max(1, Math.min(30, Number(e.target.value) || 1)))}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
               />
             </div>
 
             {(randMode === 'alpha' || randMode === 'pin') && (
               <div>
-                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+                <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                   {lang === 'es' ? 'Longitud' : 'Length'}
                 </label>
                 <input
@@ -627,7 +643,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
                   max={32}
                   value={randLength}
                   onChange={(e) => setRandLength(Math.max(4, Math.min(32, Number(e.target.value) || 4)))}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+                  className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
                 />
               </div>
             )}
@@ -635,21 +651,21 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
             {randMode === 'number' && (
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Min</label>
+                  <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">Min</label>
                   <input
                     type="number"
                     value={randMin}
                     onChange={(e) => setRandMin(Number(e.target.value) || 0)}
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-2 font-mono tabular-nums text-[#263653] dark:text-white"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-2 font-mono tabular-nums text-[#242336] dark:text-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Max</label>
+                  <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">Max</label>
                   <input
                     type="number"
                     value={randMax}
                     onChange={(e) => setRandMax(Number(e.target.value) || 100)}
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-2 font-mono tabular-nums text-[#263653] dark:text-white"
+                    className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-2 font-mono tabular-nums text-[#242336] dark:text-white"
                   />
                 </div>
               </div>
@@ -659,23 +675,23 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
           <button
             type="button"
             onClick={generateRandomCodes}
-            className="w-full min-h-[44px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold transition-colors"
+            className="w-full min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold transition-colors"
           >
             {lang === 'es' ? 'Generar códigos' : 'Generate codes'}
           </button>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-2">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-2">
           {randResults.map((code, idx) => (
             <div
               key={`${code}-${idx}`}
-              className="flex items-center justify-between gap-2 py-1.5 border-b last:border-b-0 border-slate-100 dark:border-[#2F4164] font-mono text-sm text-[#263653] dark:text-white"
+              className="flex items-center justify-between gap-2 py-1.5 border-b last:border-b-0 border-[#E5E7F0]/70 dark:border-[#2D2D38] font-mono text-sm text-[#242336] dark:text-white"
             >
               <span className="truncate">{code}</span>
               <button
                 type="button"
                 onClick={() => copyValue(code)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-500 hover:text-[#7957E8] dark:hover:text-[#C5B3FF]"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#626477] dark:text-[#C4C4D0] hover:text-[#7652D6] dark:hover:text-[#A78BFA]"
               >
                 <Copy className="w-4 h-4" />
               </button>
@@ -684,7 +700,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
           <button
             type="button"
             onClick={() => copyValue(randResults.join('\n'))}
-            className="w-full mt-2 min-h-[42px] rounded-xl border border-slate-200 dark:border-[#2F4164] text-xs font-semibold text-[#263653] dark:text-white"
+            className="w-full mt-2 min-h-[42px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-xs font-semibold text-[#242336] dark:text-white"
           >
             {copied ? t.copied : lang === 'es' ? 'Copiar todos' : 'Copy all'}
           </button>
@@ -704,8 +720,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
     };
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-6 space-y-6">
-        <div className="text-center font-mono text-5xl sm:text-6xl font-bold text-[#263653] dark:text-white tabular-nums py-4">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-6 space-y-6">
+        <div className="text-center font-mono text-5xl sm:text-6xl font-bold text-[#242336] dark:text-white tabular-nums py-4">
           {formatMs(swElapsed)}
         </div>
 
@@ -715,8 +731,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
             onClick={() => setSwRunning(!swRunning)}
             className={`flex-1 min-h-[48px] rounded-xl font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors ${
               swRunning
-                ? 'bg-[#FF718B] hover:bg-[#E85C76] text-white'
-                : 'bg-[#7957E8] hover:bg-[#6745D6] text-white'
+                ? 'bg-[#FF8066] hover:bg-[#E86B52] text-white'
+                : 'bg-[#7652D6] hover:bg-[#6542C4] text-white'
             }`}
           >
             {swRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -729,7 +745,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
             type="button"
             disabled={!swRunning}
             onClick={() => setSwLaps((prev) => [swElapsed, ...prev])}
-            className="min-h-[48px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] disabled:opacity-40 text-sm font-medium inline-flex items-center gap-1.5"
+            className="min-h-[48px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] disabled:opacity-40 text-sm font-medium inline-flex items-center gap-1.5"
           >
             <Flag className="w-4 h-4" />
             <span>{lang === 'es' ? 'Vuelta' : 'Lap'}</span>
@@ -742,7 +758,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               setSwElapsed(0);
               setSwLaps([]);
             }}
-            className="min-h-[48px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm font-medium inline-flex items-center gap-1.5"
+            className="min-h-[48px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm font-medium inline-flex items-center gap-1.5"
             aria-label={t.reset}
           >
             <RotateCcw className="w-4 h-4" />
@@ -750,13 +766,13 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
         </div>
 
         {swLaps.length > 0 && (
-          <div className="border-t border-slate-100 dark:border-[#2F4164] pt-3 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-[#2F4164]">
+          <div className="border-t border-[#E5E7F0]/70 dark:border-[#2D2D38] pt-3 max-h-48 overflow-y-auto divide-y divide-[#E5E7F0]/70 dark:divide-[#2D2D38]">
             {swLaps.map((lap, idx) => (
               <div key={idx} className="py-2 flex justify-between text-sm font-mono tabular-nums">
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="text-[#626477] dark:text-[#C4C4D0]">
                   {lang === 'es' ? 'Vuelta' : 'Lap'} {swLaps.length - idx}
                 </span>
-                <span className="font-semibold text-[#263653] dark:text-white">{formatMs(lap)}</span>
+                <span className="font-semibold text-[#242336] dark:text-white">{formatMs(lap)}</span>
               </div>
             ))}
           </div>
@@ -778,17 +794,17 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
     };
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-6 space-y-5">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-6 space-y-5">
         <div
           className={`text-center font-mono text-5xl sm:text-6xl font-bold tabular-nums py-4 ${
-            timerDone ? 'text-[#20C9C3]' : 'text-[#263653] dark:text-white'
+            timerDone ? 'text-[#43C6B7]' : 'text-[#242336] dark:text-white'
           }`}
         >
           {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
         </div>
 
         {timerDone && (
-          <p className="text-center text-sm font-semibold text-[#0E948E] dark:text-[#43DDD7]">
+          <p className="text-center text-sm font-semibold text-[#0F8C7E] dark:text-[#5EEAD4]">
             {lang === 'es' ? '¡Tiempo completado!' : 'Time is up!'}
           </p>
         )}
@@ -799,7 +815,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               key={m}
               type="button"
               onClick={() => applyDuration(m, 0)}
-              className="min-h-[40px] rounded-xl border border-slate-200 dark:border-[#2F4164] text-xs font-semibold tabular-nums text-[#263653] dark:text-white hover:border-[#7957E8]"
+              className="min-h-[40px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-xs font-semibold tabular-nums text-[#242336] dark:text-white hover:border-[#7652D6] dark:hover:border-[#A78BFA]"
             >
               {m} min
             </button>
@@ -808,7 +824,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Minutos' : 'Minutes'}
             </label>
             <input
@@ -817,11 +833,11 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               max={180}
               value={timerInputMin}
               onChange={(e) => applyDuration(Math.max(0, Number(e.target.value) || 0), timerInputSec)}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Segundos' : 'Seconds'}
             </label>
             <input
@@ -830,7 +846,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               max={59}
               value={timerInputSec}
               onChange={(e) => applyDuration(timerInputMin, Math.max(0, Math.min(59, Number(e.target.value) || 0)))}
-              className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 font-mono tabular-nums text-[#263653] dark:text-white"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 font-mono tabular-nums text-[#242336] dark:text-white"
             />
           </div>
         </div>
@@ -843,7 +859,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               setTimerDone(false);
               setTimerRunning(!timerRunning);
             }}
-            className="flex-1 min-h-[48px] rounded-xl bg-[#7957E8] hover:bg-[#6745D6] disabled:opacity-40 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
+            className="flex-1 min-h-[48px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] disabled:opacity-40 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-colors"
           >
             {timerRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
             <span>
@@ -853,7 +869,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
           <button
             type="button"
             onClick={() => applyDuration(timerInputMin, timerInputSec)}
-            className="min-h-[48px] px-4 rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm font-medium inline-flex items-center gap-1.5"
+            className="min-h-[48px] px-4 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm font-medium inline-flex items-center gap-1.5"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -876,7 +892,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-4">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-4">
         <div className="flex items-center justify-between">
           <button
             type="button"
@@ -888,11 +904,11 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
                 setCalMonth((m) => m - 1);
               }
             }}
-            className="min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm"
+            className="min-w-[40px] min-h-[40px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm"
           >
             ←
           </button>
-          <h3 className="text-sm font-semibold capitalize text-[#263653] dark:text-white">{monthLabel}</h3>
+          <h3 className="text-sm font-semibold capitalize text-[#242336] dark:text-white">{monthLabel}</h3>
           <button
             type="button"
             onClick={() => {
@@ -903,7 +919,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
                 setCalMonth((m) => m + 1);
               }
             }}
-            className="min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-[#2F4164] text-sm"
+            className="min-w-[40px] min-h-[40px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-sm"
           >
             →
           </button>
@@ -911,7 +927,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
 
         <div className="grid grid-cols-7 gap-1 text-center text-xs">
           {weekDays.map((d) => (
-            <div key={d} className="py-1 font-semibold text-slate-400">
+            <div key={d} className="py-1 font-semibold text-[#626477] dark:text-[#C4C4D0]">
               {d}
             </div>
           ))}
@@ -925,7 +941,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
               <div
                 key={day}
                 className={`py-2 rounded-xl tabular-nums font-medium ${
-                  isToday ? 'bg-[#7957E8] text-white font-bold' : 'text-[#263653] dark:text-slate-200'
+                  isToday ? 'bg-[#7652D6] text-white font-bold' : 'text-[#242336] dark:text-[#C4C4D0]'
                 }`}
               >
                 {day}
@@ -935,8 +951,8 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-4 space-y-3">
-        <h4 className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-4 space-y-3">
+        <h4 className="text-xs font-semibold text-[#626477] dark:text-[#C4C4D0]">
           {lang === 'es' ? 'Diferencia entre fechas' : 'Days between dates'}
         </h4>
         <div className="grid grid-cols-2 gap-3">
@@ -944,20 +960,20 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
             type="date"
             value={dateA}
             onChange={(e) => setDateA(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm text-[#263653] dark:text-white"
+            className="min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm text-[#242336] dark:text-white"
           />
           <input
             type="date"
             value={dateB}
             onChange={(e) => setDateB(e.target.value)}
-            className="min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm text-[#263653] dark:text-white"
+            className="min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm text-[#242336] dark:text-white"
           />
         </div>
-        <div className="rounded-xl bg-[#20C9C3]/12 dark:bg-[#20C9C3]/15 p-3 flex justify-between items-center text-sm">
-          <span className="text-[#0E948E] dark:text-[#43DDD7]">
+        <div className="rounded-xl bg-[#43C6B7]/12 dark:bg-[#43C6B7]/15 p-3 flex justify-between items-center text-sm">
+          <span className="text-[#0F8C7E] dark:text-[#5EEAD4]">
             {lang === 'es' ? 'Diferencia exacta' : 'Exact difference'}
           </span>
-          <span className="font-mono font-bold text-[#0E948E] dark:text-[#43DDD7] tabular-nums">
+          <span className="font-mono font-bold text-[#0F8C7E] dark:text-[#5EEAD4] tabular-nums">
             {isNaN(diffDays) ? '—' : `${diffDays} ${lang === 'es' ? 'días' : 'days'}`}
           </span>
         </div>

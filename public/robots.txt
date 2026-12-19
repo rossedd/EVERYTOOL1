@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://everytool1.rossed-art.workers.dev/sitemap.xml
+Sitemap: https://zyvoria.ai.studio/sitemap.xml

@@ -42,7 +42,7 @@ function buildRouteHtml(
     `<link rel="alternate" hreflang="en" href="${escapeHtmlAttr(enUrl)}" />`,
     `<link rel="alternate" hreflang="x-default" href="${escapeHtmlAttr(esUrl)}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="EVERYTOOL" />`,
+    `<meta property="og:site_name" content="Zyvoria" />`,
     `<meta property="og:locale" content="${escapeHtmlAttr(meta.ogLocale)}" />`,
     `<meta property="og:locale:alternate" content="${escapeHtmlAttr(meta.ogAlternateLocale)}" />`,
     `<meta property="og:url" content="${escapeHtmlAttr(canonicalUrl)}" />`,
@@ -61,7 +61,7 @@ function buildRouteHtml(
   const allSchemas = [...meta.jsonLd, ...extraSchemas];
   if (allSchemas.length > 0) {
     const serialized = JSON.stringify(allSchemas).replace(/</g, '\\u003c');
-    headTags.push(`<script type="application/ld+json" id="everytool-jsonld">${serialized}</script>`);
+    headTags.push(`<script type="application/ld+json" id="zyvoria-jsonld">${serialized}</script>`);
   }
 
   // Strip existing dynamic SEO tags from template before injecting route-specific tags
@@ -71,14 +71,14 @@ function buildRouteHtml(
     .replace(/<meta\s+name="(?:description|robots|twitter:[^"]+)"[^>]*>\s*/gi, '')
     .replace(/<meta\s+property="og:[^"]+"[^>]*>\s*/gi, '')
     .replace(/<link\s+rel="(?:canonical|alternate)"[^>]*>\s*/gi, '')
-    .replace(/<script[^>]*id="everytool-jsonld"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+    .replace(/<script[^>]*id="(?:everytool|zyvoria)-jsonld"[^>]*>[\s\S]*?<\/script>\s*/gi, '');
 
   return html.replace('</head>', `    ${headTags.join('\n    ')}\n  </head>`);
 }
 
 function seoStaticRoutesPlugin(): Plugin {
   return {
-    name: 'everytool-seo-prerender-and-sitemap',
+    name: 'zyvoria-seo-prerender-and-sitemap',
     apply: 'build',
     closeBundle(error?: Error): void {
       if (error) return;
@@ -88,10 +88,16 @@ function seoStaticRoutesPlugin(): Plugin {
 
       const templateHtml = fs.readFileSync(indexHtmlPath, 'utf-8');
       const envUrl = process.env.VITE_SITE_URL || process.env.APP_URL || '';
-      const rawOrigin =
-        envUrl && !envUrl.includes('ais-dev-')
-          ? envUrl
-          : 'https://everytool1.rossed-art.workers.dev';
+      const isNonProdEnvUrl =
+        !envUrl ||
+        !envUrl.startsWith('https://') ||
+        envUrl.includes('ais-dev-') ||
+        envUrl.includes('ais-pre-') ||
+        envUrl.includes('.run.app') ||
+        envUrl.includes('.workers.dev') ||
+        envUrl.includes('localhost') ||
+        envUrl.includes('127.0.0.1');
+      const rawOrigin = isNonProdEnvUrl ? 'https://zyvoria.ai.studio' : envUrl;
       const siteOrigin = rawOrigin.replace(/\/+$/, '');
 
       // 1. Pre-render every public indexable route into dist/<route>/index.html
@@ -116,8 +122,8 @@ function seoStaticRoutesPlugin(): Plugin {
               '@type': 'HowTo',
               name:
                 route.lang === 'en'
-                  ? `How to use ${meta.title.replace(/\s*\|\s*EVERYTOOL$/, '')}`
-                  : `Cómo usar ${meta.title.replace(/\s*\|\s*EVERYTOOL$/, '')}`,
+                  ? `How to use ${meta.title.replace(/\s*\|\s*Zyvoria$/, '')}`
+                  : `Cómo usar ${meta.title.replace(/\s*\|\s*Zyvoria$/, '')}`,
               description: guide.overview[route.lang],
               step: guide.steps[route.lang].map((stepText, idx) => ({
                 '@type': 'HowToStep',
@@ -196,6 +202,7 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: [
+          'favicon.ico',
           'icon.svg',
           'apple-touch-icon.png',
           'pwa-192x192.png',
@@ -205,11 +212,12 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'EVERYTOOL — Digital Toolbox',
-          short_name: 'EVERYTOOL',
-          description: 'All the digital tools you need in one fast, private app.',
-          theme_color: '#7957E8',
-          background_color: '#F7F8FC',
+          lang: 'es',
+          name: 'Zyvoria — Herramientas digitales gratuitas',
+          short_name: 'Zyvoria',
+          description: 'Plataforma de herramientas digitales gratuitas para convertir, editar, organizar, crear y optimizar archivos y documentos desde un solo lugar.',
+          theme_color: '#7652D6',
+          background_color: '#F8F9FC',
           display: 'standalone',
           orientation: 'portrait-primary',
           start_url: '/',
@@ -238,7 +246,7 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
+          navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/ads\.txt$/],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

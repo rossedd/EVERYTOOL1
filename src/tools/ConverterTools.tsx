@@ -87,7 +87,40 @@ const GENERAL_UNIT_GROUPS: Record<string, { label: { es: string; en: string }; u
 };
 
 const CURRENCY_CACHE_KEY = 'everytool_fx_cache';
+const FX_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const POPULAR_CURRENCIES = ['USD', 'EUR', 'MXN', 'COP', 'ARS', 'CLP', 'PEN', 'GBP', 'JPY', 'CAD', 'BRL', 'CHF'];
+
+interface FxCachePayload {
+  date: string;
+  rates: Record<string, number>;
+  fetchedAt: number;
+}
+
+function readFxCache(): { payload: FxCachePayload | null; isFresh: boolean } {
+  try {
+    const raw = localStorage.getItem(CURRENCY_CACHE_KEY);
+    if (!raw) return { payload: null, isFresh: false };
+    const parsed = JSON.parse(raw) as Partial<FxCachePayload>;
+    if (
+      typeof parsed.date === 'string' &&
+      parsed.rates &&
+      typeof parsed.rates === 'object'
+    ) {
+      const fetchedAt = typeof parsed.fetchedAt === 'number' ? parsed.fetchedAt : 0;
+      const isFresh = fetchedAt > 0 && Date.now() - fetchedAt < FX_CACHE_TTL_MS;
+      if (!isFresh) {
+        localStorage.removeItem(CURRENCY_CACHE_KEY);
+      }
+      return {
+        payload: { date: parsed.date, rates: parsed.rates, fetchedAt },
+        isFresh,
+      };
+    }
+  } catch {
+    // Ignore invalid storage JSON
+  }
+  return { payload: null, isFresh: false };
+}
 
 export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, onAction }) => {
   // General / Length / Weight / Storage state
@@ -106,22 +139,12 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
   const [fxFrom, setFxFrom] = useState('USD');
   const [fxTo, setFxTo] = useState('EUR');
   const [fxRates, setFxRates] = useState<Record<string, number>>(() => {
-    try {
-      const cached = localStorage.getItem(CURRENCY_CACHE_KEY);
-      if (cached) return JSON.parse(cached).rates || { USD: 1, EUR: 0.92 };
-    } catch {
-      // Ignore
-    }
-    return { USD: 1, EUR: 0.92 };
+    const { payload } = readFxCache();
+    return payload?.rates || { USD: 1, EUR: 0.92 };
   });
   const [fxDate, setFxDate] = useState<string>(() => {
-    try {
-      const cached = localStorage.getItem(CURRENCY_CACHE_KEY);
-      if (cached) return JSON.parse(cached).date || '';
-    } catch {
-      // Ignore
-    }
-    return '';
+    const { payload } = readFxCache();
+    return payload?.date || '';
   });
   const [fxLoading, setFxLoading] = useState(false);
   const [fxError, setFxError] = useState<string | null>(null);
@@ -152,14 +175,23 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
       if (!res.ok) throw new Error('API error');
       const data = (await res.json()) as { date: string; rates: Record<string, number> };
       const allRates: Record<string, number> = { EUR: 1, ...data.rates };
+      const payload: FxCachePayload = {
+        date: data.date,
+        rates: allRates,
+        fetchedAt: Date.now(),
+      };
       setFxRates(allRates);
       setFxDate(data.date);
-      localStorage.setItem(CURRENCY_CACHE_KEY, JSON.stringify({ date: data.date, rates: allRates }));
+      try {
+        localStorage.setItem(CURRENCY_CACHE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore quota errors
+      }
     } catch {
       setFxError(
         lang === 'es'
-          ? 'No se pudieron actualizar las tasas ahora. Usando última referencia guardada.'
-          : 'Could not refresh live rates right now. Using cached reference.'
+          ? 'No se pudieron actualizar las tasas ahora. Usando última referencia disponible.'
+          : 'Could not refresh live rates right now. Using available reference.'
       );
     } finally {
       setFxLoading(false);
@@ -168,7 +200,13 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
 
   useEffect(() => {
     if (toolId === 'conv-currency') {
-      fetchRates();
+      const { payload, isFresh } = readFxCache();
+      if (isFresh && payload) {
+        setFxRates(payload.rates);
+        setFxDate(payload.date);
+      } else {
+        fetchRates();
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toolId]);
@@ -202,21 +240,21 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
     };
 
     return (
-      <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
+      <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
         {[
           { label: 'Celsius (°C)', val: celsius, onChange: updateFromC },
           { label: 'Fahrenheit (°F)', val: fahrenheit, onChange: updateFromF },
           { label: 'Kelvin (K)', val: kelvin, onChange: updateFromK },
         ].map((item) => (
           <div key={item.label}>
-            <label className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-[#626477] dark:text-[#C4C4D0] mb-1">
               {item.label}
             </label>
             <input
               type="number"
               value={item.val}
               onChange={(e) => item.onChange(e.target.value)}
-              className="w-full min-h-[48px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3.5 text-lg font-mono tabular-nums text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+              className="w-full min-h-[48px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3.5 text-lg font-mono tabular-nums text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
             />
           </div>
         ))}
@@ -235,8 +273,8 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
 
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
+          <div className="flex items-center justify-between text-xs text-[#626477] dark:text-[#C4C4D0]">
             <span>
               {lang === 'es' ? 'Fuente: Banco Central Europeo (Frankfurter)' : 'Source: European Central Bank'}
               {fxDate ? ` · ${fxDate}` : ''}
@@ -245,7 +283,7 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
               type="button"
               onClick={fetchRates}
               disabled={fxLoading}
-              className="inline-flex items-center gap-1 text-[#7957E8] dark:text-[#C5B3FF] font-medium min-h-[36px]"
+              className="inline-flex items-center gap-1 text-[#7652D6] dark:text-[#A78BFA] font-medium min-h-[36px]"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${fxLoading ? 'animate-spin' : ''}`} />
               <span>{lang === 'es' ? 'Actualizar' : 'Refresh'}</span>
@@ -253,11 +291,11 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
           </div>
 
           {fxError && (
-            <p className="text-xs text-[#E14D6A] dark:text-[#FF8FA3]">{fxError}</p>
+            <p className="text-xs text-[#D64A2E] dark:text-[#FF8066]">{fxError}</p>
           )}
 
           <div>
-            <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+            <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
               {lang === 'es' ? 'Cantidad' : 'Amount'}
             </label>
             <input
@@ -265,19 +303,19 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
               min={0}
               value={fxAmount}
               onChange={(e) => setFxAmount(e.target.value)}
-              className="w-full min-h-[48px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3.5 text-xl font-mono tabular-nums text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+              className="w-full min-h-[48px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3.5 text-xl font-mono tabular-nums text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
             />
           </div>
 
           <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                 {lang === 'es' ? 'De' : 'From'}
               </label>
               <select
                 value={fxFrom}
                 onChange={(e) => setFxFrom(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm font-semibold text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm font-semibold text-[#242336] dark:text-white"
               >
                 {currencyCodes.map((c) => (
                   <option key={c} value={c}>
@@ -294,20 +332,20 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
                 setFxTo(fxFrom);
                 onAction(`${fxTo} ↔ ${fxFrom}`);
               }}
-              className="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#263653]"
+              className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] flex items-center justify-center hover:bg-[#F8F9FC] dark:hover:bg-[#272731]"
               aria-label="Swap currencies"
             >
               <ArrowLeftRight className="w-4 h-4" />
             </button>
 
             <div>
-              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+              <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
                 {lang === 'es' ? 'A' : 'To'}
               </label>
               <select
                 value={fxTo}
                 onChange={(e) => setFxTo(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm font-semibold text-[#263653] dark:text-white"
+                className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm font-semibold text-[#242336] dark:text-white"
               >
                 {currencyCodes.map((c) => (
                   <option key={c} value={c}>
@@ -318,14 +356,14 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#20C9C3]/12 dark:bg-[#20C9C3]/15 p-4">
-            <div className="text-xs text-[#0E948E] dark:text-[#43DDD7] tabular-nums">
+          <div className="rounded-xl bg-[#43C6B7]/12 dark:bg-[#5EEAD4]/15 p-4">
+            <div className="text-xs text-[#0F8C7E] dark:text-[#5EEAD4] tabular-nums">
               {numAmt} {fxFrom} =
             </div>
-            <div className="text-3xl font-bold font-mono text-[#0E948E] dark:text-[#43DDD7] tabular-nums mt-1">
+            <div className="text-3xl font-bold font-mono text-[#0F8C7E] dark:text-[#5EEAD4] tabular-nums mt-1">
               {converted.toFixed(2)} {fxTo}
             </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-1">
+            <div className="text-xs text-[#626477] dark:text-[#C4C4D0] tabular-nums mt-1">
               1 {fxFrom} = {(rateTo / rateFrom).toFixed(4)} {fxTo}
             </div>
           </div>
@@ -350,9 +388,9 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
   const convertedVal = (valNum * fromDef.factor) / toDef.factor;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 space-y-4">
+    <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 space-y-4">
       {toolId === 'conv-units' && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-[#263653]">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-[#F8F9FC] dark:bg-[#272731]">
           {Object.entries(GENERAL_UNIT_GROUPS).map(([key, grp]) => (
             <button
               key={key}
@@ -360,8 +398,8 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
               onClick={() => setGroupKey(key as 'speed' | 'volume' | 'area' | 'energy')}
               className={`min-h-[38px] rounded-lg text-xs font-medium ${
                 groupKey === key
-                  ? 'bg-white dark:bg-[#131C2F] text-[#263653] dark:text-white shadow-sm'
-                  : 'text-slate-500 dark:text-slate-300'
+                  ? 'bg-[#FFFFFF] dark:bg-[#1D1D24] text-[#242336] dark:text-white shadow-sm'
+                  : 'text-[#626477] dark:text-[#C4C4D0]'
               }`}
             >
               {grp.label[lang]}
@@ -371,26 +409,26 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
       )}
 
       <div>
-        <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+        <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
           {lang === 'es' ? 'Valor' : 'Value'}
         </label>
         <input
           type="number"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="w-full min-h-[48px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3.5 text-xl font-mono tabular-nums text-[#263653] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7957E8]/40"
+          className="w-full min-h-[48px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3.5 text-xl font-mono tabular-nums text-[#242336] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#7652D6]/40 dark:focus:ring-[#A78BFA]/40"
         />
       </div>
 
       <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
         <div>
-          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
             {lang === 'es' ? 'De' : 'From'}
           </label>
           <select
             value={fromDef.id}
             onChange={(e) => setFromUnit(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm text-[#263653] dark:text-white"
+            className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm text-[#242336] dark:text-white"
           >
             {unitsList.map((u) => (
               <option key={u.id} value={u.id}>
@@ -406,20 +444,20 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
             setFromUnit(toDef.id);
             setToUnit(fromDef.id);
           }}
-          className="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#263653]"
+          className="min-w-[44px] min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] flex items-center justify-center hover:bg-[#F8F9FC] dark:hover:bg-[#272731]"
           aria-label="Swap units"
         >
           <ArrowLeftRight className="w-4 h-4" />
         </button>
 
         <div>
-          <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+          <label className="block text-xs text-[#626477] dark:text-[#C4C4D0] mb-1">
             {lang === 'es' ? 'A' : 'To'}
           </label>
           <select
             value={toDef.id}
             onChange={(e) => setToUnit(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-[#F7F8FC] dark:bg-[#131C2F] px-3 text-sm text-[#263653] dark:text-white"
+            className="w-full min-h-[44px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] px-3 text-sm text-[#242336] dark:text-white"
           >
             {unitsList.map((u) => (
               <option key={u.id} value={u.id}>
@@ -430,11 +468,11 @@ export const ConverterTools: React.FC<ConverterToolsProps> = ({ toolId, lang, on
         </div>
       </div>
 
-      <div className="rounded-xl bg-[#20C9C3]/12 dark:bg-[#20C9C3]/15 p-4">
-        <div className="text-xs text-[#0E948E] dark:text-[#43DDD7] tabular-nums">
+      <div className="rounded-xl bg-[#43C6B7]/12 dark:bg-[#5EEAD4]/15 p-4">
+        <div className="text-xs text-[#0F8C7E] dark:text-[#5EEAD4] tabular-nums">
           {valNum} {fromDef.id} =
         </div>
-        <div className="text-2xl sm:text-3xl font-bold font-mono text-[#0E948E] dark:text-[#43DDD7] tabular-nums mt-1 break-all">
+        <div className="text-2xl sm:text-3xl font-bold font-mono text-[#0F8C7E] dark:text-[#5EEAD4] tabular-nums mt-1 break-all">
           {Number(convertedVal.toPrecision(8))} {toDef.id}
         </div>
       </div>

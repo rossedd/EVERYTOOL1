@@ -17,7 +17,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ lang, compac
   if (isInstalled) {
     if (compact) return null;
     return (
-      <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#20C9C3]">
+      <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F8C7E] dark:text-[#5EEAD4]">
         <Check className="w-4 h-4" />
         <span>{t.installedLabel}</span>
       </div>
@@ -29,7 +29,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ lang, compac
       <button
         type="button"
         onClick={install}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white font-semibold transition-colors whitespace-nowrap shrink-0 ${
+        className={`inline-flex items-center justify-center gap-2 rounded-xl bg-[#7652D6] hover:bg-[#6542C4] dark:bg-[#A78BFA] dark:text-[#111114] dark:hover:bg-[#B89EFF] text-white font-semibold transition-colors whitespace-nowrap shrink-0 ${
           compact ? 'px-3.5 py-2 text-xs min-h-[40px]' : 'px-5 py-3 text-sm min-h-[44px]'
         }`}
       >
@@ -45,7 +45,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ lang, compac
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#263653] text-[#263653] dark:text-white font-semibold transition-colors whitespace-nowrap shrink-0 ${
+          className={`inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-white dark:bg-[#272731] text-[#242336] dark:text-white font-semibold transition-colors whitespace-nowrap shrink-0 ${
             compact ? 'px-3 py-2 text-xs min-h-[40px]' : 'px-4 py-2.5 text-sm min-h-[44px]'
           }`}
         >
@@ -55,26 +55,26 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ lang, compac
 
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1D2942] border border-slate-200 dark:border-[#2F4164] p-6 shadow-xl">
+            <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] p-6 shadow-xl">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-base font-bold text-[#263653] dark:text-white">
+                <h3 className="text-base font-bold text-[#242336] dark:text-white">
                   {t.installTitle}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-[#263653]"
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-[#626477] dark:text-[#C4C4D0] hover:bg-[#F8F9FC] dark:hover:bg-[#272731]"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-sm text-[#626477] dark:text-[#C4C4D0] leading-relaxed">
                 {t.iosInstallHint}
               </p>
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-5 w-full min-h-[44px] rounded-xl bg-[#7957E8] text-white text-sm font-semibold hover:bg-[#6745D6] transition-colors"
+                className="mt-5 w-full min-h-[44px] rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold transition-colors"
               >
                 OK
               </button>

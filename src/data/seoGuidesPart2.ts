@@ -8,6 +8,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Analiza en tiempo real cualquier texto para obtener el número exacto de palabras, oraciones, párrafos y tiempo estimado de lectura según velocidad media de lectura silenciosa y en voz alta.',
       en: 'Analyze any passage in real time to get exact word counts, sentence totals, paragraph counts, and estimated silent or spoken reading times.',
     },
+    formats: {
+      es: 'Entrada: texto pegado o escrito directamente en navegador. Salida: estadísticas en pantalla de palabras, oraciones, párrafos y minutos estimados de lectura.',
+      en: 'Input: plain text typed or pasted in the browser. Output: live on-screen counts for words, sentences, paragraphs, and reading time.',
+    },
+    limitations: {
+      es: 'No abre archivos binarios (.docx/.pdf) directamente; para contar texto de documentos usa primero "Visor y extractor de texto" y pega aquí el contenido.',
+      en: 'Does not open binary files (.docx/.pdf) directly; extract text via "Document Reader & Extractor" first if needed.',
+    },
     steps: {
       es: [
         'Escribe directamente o pega tu ensayo, artículo o guion en el cuadro de texto.',
@@ -56,6 +64,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Mide con precisión cuántos caracteres tiene tu texto contando espacios y sin espacios, junto con indicadores prácticos para límites de redes sociales y meta descripciones SEO.',
       en: 'Measure exact character counts both with and without spaces, alongside helpful progress indicators for social media posts and SEO snippets.',
+    },
+    formats: {
+      es: 'Entrada: texto libre, titulares, SMS o meta descripciones en UTF-8. Salida: conteo con espacios, sin espacios, líneas y barras de referencia por plataforma.',
+      en: 'Input: freeform UTF-8 text, headlines, SMS, or meta snippets. Output: totals with/without spaces, line count, and platform limit indicators.',
+    },
+    limitations: {
+      es: 'Los emojis compuestos o ligaduras Unicode pueden contarse por unidades UTF-16 de JavaScript; algunas redes sociales aplican ponderaciones distintas para enlaces acortados.',
+      en: 'Composite emojis or Unicode sequences are measured as JavaScript UTF-16 code units; specific social networks may count shortened URLs slightly differently.',
     },
     steps: {
       es: [
@@ -106,6 +122,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Revisa textos en español e inglés para detectar errores ortográficos comunes, palabras duplicadas seguidas y problemas básicos de espaciado antes de publicar o enviar un correo.',
       en: 'Scan Spanish or English text for frequent misspellings, accidental repeated words, and spacing/punctuation mistakes before sending or publishing.',
     },
+    formats: {
+      es: 'Entrada: texto en español o inglés directamente en el editor. Salida: lista interactiva de coincidencias con botón de corrección y texto copiable.',
+      en: 'Input: Spanish or English text pasted in the editor. Output: interactive suggestion list with one-click fixes and copyable output.',
+    },
+    limitations: {
+      es: 'Utiliza un diccionario local offline de faltas frecuentes, tildes comunes y palabras repetidas; no sustituye un analizador gramatical avanzado de sintaxis o estilo literario.',
+      en: 'Uses a compact offline dictionary of frequent typos and repeated words; it does not perform deep contextual grammar or full style-level proofreading.',
+    },
     steps: {
       es: [
         'Elige el idioma de revisión (Español o English) y pega tu texto.',
@@ -154,6 +178,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Cambia instantáneamente el formato de letras entre MAYÚSCULAS, minúsculas, Tipo Título, Formato Oración o alternado sin tener que volver a escribir nada.',
       en: 'Instantly switch text between UPPERCASE, lowercase, Title Case, Sentence case, and alternating styles without retyping a single word.',
+    },
+    formats: {
+      es: 'Entrada: texto Unicode (español, inglés y caracteres latinos con tildes o ñ). Salida: texto transformado listo para copiar al portapapeles.',
+      en: 'Input: Unicode text (accented characters supported). Output: transformed text ready for one-tap clipboard copy.',
+    },
+    limitations: {
+      es: 'El modo Tipo Título capitaliza cada palabra por igual sin omitir preposiciones o siglas específicas (como "PDF" o "API"), que puedes ajustar manualmente tras copiar.',
+      en: 'Title Case capitalizes every word uniformly without preserving custom acronyms (like "PDF" or "API"), which you may want to adjust afterward.',
     },
     steps: {
       es: [
@@ -204,6 +236,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Depura textos copiados desde PDF, correos o páginas web eliminando espacios múltiples, tabulaciones sobrantes y líneas vacías repetidas.',
       en: 'Clean up messy text copied from PDFs, emails, or web pages by collapsing duplicate spaces, stray tabs, and excessive blank lines.',
     },
+    formats: {
+      es: 'Entrada: texto plano desordenado pegado en navegador. Salida: texto normalizado para copiar o descargar en TXT.',
+      en: 'Input: messy plain text pasted in the browser. Output: normalized clean text ready to copy.',
+    },
+    limitations: {
+      es: 'Trabaja sobre texto plano (no conserva negritas, colores ni tablas HTML); eliminar todos los saltos de línea unirá listas o encabezados en un solo bloque.',
+      en: 'Operates on plain text only (rich formatting, colors, or HTML tables are not preserved); collapsing all line breaks merges list lines into one block.',
+    },
     steps: {
       es: [
         'Pega el texto desordenado en el cuadro principal.',
@@ -252,6 +292,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Genera párrafos Lorem Ipsum clásicos o texto de muestra natural en español e inglés para maquetas web, presentaciones o pruebas de diseño sin distraer al lector.',
       en: 'Generate classic Lorem Ipsum or natural sample paragraphs in Spanish and English for web mockups, slide templates, and layout testing.',
+    },
+    formats: {
+      es: 'Entrada: selección de estilo (Lorem Ipsum, español o inglés) y número de párrafos. Salida: bloque de texto copiable o descargable.',
+      en: 'Input: language/style selector (Lorem Ipsum, Spanish, or English) and paragraph count. Output: copyable placeholder text block.',
+    },
+    limitations: {
+      es: 'Genera texto de relleno predefinido para maquetación y prototipos; no redacta artículos originales por temática ni funciona como generador de contenido con IA.',
+      en: 'Generates fixed-pool sample text for layout mockups; it is not an AI article writer or topic-based content generator.',
     },
     steps: {
       es: [
@@ -304,6 +352,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Calculadora aritmética rápida y clara para operaciones diarias como sumas, restas, multiplicaciones, divisiones y porcentajes, con cinta de historial reciente y soporte de teclado físico.',
       en: 'Fast, clean everyday calculator for addition, subtraction, multiplication, division, and percentages, complete with a recent tape history and keyboard shortcuts.',
     },
+    formats: {
+      es: 'Entrada: teclado táctil en pantalla o teclado físico (números, +, -, *, /, paréntesis, Enter, Backspace, Escape). Salida: resultado decimal de hasta 10 cifras y cinta de sesión.',
+      en: 'Input: on-screen keypad or physical keyboard (digits, +, -, *, /, parentheses, Enter, Backspace, Escape). Output: decimal result up to 10 fractional digits and session tape.',
+    },
+    limitations: {
+      es: 'Utiliza aritmética IEEE 754 de coma flotante con redondeo a 10 decimales; no es una calculadora simbólica algebraica y la cinta de historial no se conserva al recargar la página.',
+      en: 'Uses standard floating-point math rounded to 10 decimals; does not perform symbolic algebra, and the local session tape resets when closing or reloading.',
+    },
     steps: {
       es: [
         'Introduce números y operadores con los botones táctiles o tu teclado.',
@@ -352,6 +408,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Evalúa expresiones matemáticas completas con paréntesis, trigonometría (seno, coseno, tangente), logaritmos, exponentes, raíces cuadradas y constantes pi y e.',
       en: 'Evaluate full mathematical expressions with parentheses, trigonometry (sin, cos, tan), logarithms, exponents, square roots, and constants pi and e.',
+    },
+    formats: {
+      es: 'Entrada: botones científicos o teclado físico, selector DEG/RAD, funciones sin, cos, tan, sqrt, log, ln, potencias y paréntesis. Salida: valor numérico y cinta de sesión.',
+      en: 'Input: scientific keypad or keyboard, DEG/RAD mode, sin, cos, tan, sqrt, log, ln, powers, and parentheses. Output: evaluated numeric value and tape.',
+    },
+    limitations: {
+      es: 'Evalúa expresiones numéricas reales (no admite números complejos ni cálculo simbólico de derivadas/integrales o matrices); verifica siempre DEG frente a RAD antes de evaluar trigonometría.',
+      en: 'Evaluates real-valued numerical expressions only (no complex numbers, matrices, or symbolic calculus); double-check DEG vs RAD mode before trigonometry.',
     },
     steps: {
       es: [
@@ -402,6 +466,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Resuelve al instante los tres cálculos de porcentaje más habituales: cuánto es el X% de Y, qué porcentaje representa X respecto a Y, y el aumento o caída porcentual entre dos cifras.',
       en: 'Solve the three most common percentage questions instantly: what is X% of Y, what percent X is of Y, and percentage increase or decrease between two values.',
     },
+    formats: {
+      es: 'Entrada: dos valores numéricos enteros o decimales en cualquiera de los 3 modos. Salida: resultado exacto actualizado en vivo.',
+      en: 'Input: two integer or decimal numeric inputs across 3 calculation modes. Output: live updated percentage or value.',
+    },
+    limitations: {
+      es: 'Para calcular variación porcentual o proporción cuando el valor base es 0, el resultado queda indefinido (división entre cero) y la calculadora evita errores mostrando 0.',
+      en: 'When the base value is 0 in proportion or percentage-change modes, ratio math is undefined and safely falls back to 0.',
+    },
     steps: {
       es: [
         'Selecciona el tipo de cálculo porcentual que necesitas.',
@@ -450,6 +522,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Calcula el precio final de un producto rebajado, el monto exacto que ahorras y, si lo necesitas, suma el porcentaje de impuesto local o IVA en una sola vista.',
       en: 'Compute the final sale price of any discounted item, your exact savings, and optional local sales tax or VAT in one clear view.',
+    },
+    formats: {
+      es: 'Entrada: precio original, % de descuento y % de impuesto opcional. Salida: ahorro total, subtotal rebajado y precio final.',
+      en: 'Input: original price, discount %, and optional tax %. Output: total savings, discounted subtotal, and final price.',
+    },
+    limitations: {
+      es: 'Aplica un único descuento porcentual directo y suma el impuesto sobre el subtotal rebajado; no modela reglas especiales de cupones fijos ni impuestos escalonados.',
+      en: 'Applies a single percentage discount before optional tax; does not model stacked fixed-amount coupons or multi-tier tax brackets.',
     },
     steps: {
       es: [
@@ -500,6 +580,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Calcula fácilmente la propina según el porcentaje elegido y divide el importe total (cuenta + propina) equitativamente entre cualquier número de comensales.',
       en: 'Quickly calculate tip amounts based on your preferred percentage and split the full total evenly across any number of guests.',
     },
+    formats: {
+      es: 'Entrada: importe de la cuenta, porcentaje de propina y número de personas. Salida: propina total, total final e importe por persona.',
+      en: 'Input: bill subtotal, tip %, and guest count. Output: total tip, grand total, and per-person split.',
+    },
+    limitations: {
+      es: 'Realiza un reparto equitativo en partes iguales; no asigna platos individuales por comensal ni diferencia impuestos previos frente a total bruto.',
+      en: 'Splits the bill evenly among all guests; it does not support itemized per-person dish assignment.',
+    },
     steps: {
       es: [
         'Escribe el importe total de la cuenta.',
@@ -548,6 +636,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Calcula el Índice de Masa Corporal (IMC) a partir de tu peso y estatura en unidades métricas (kg/cm) o imperiales (lb/ft-in). Se presenta exclusivamente como referencia matemática informativa y no constituye diagnóstico médico.',
       en: 'Compute Body Mass Index (BMI) from weight and height in metric (kg/cm) or imperial (lb/ft-in) units. Provided strictly as an informational formula reference, not medical advice or diagnosis.',
+    },
+    formats: {
+      es: 'Entrada: peso (kg o lb) y estatura (cm o pies/pulgadas). Salida: índice numérico de IMC y rango orientativo general para adultos.',
+      en: 'Input: weight (kg or lb) and height (cm or ft/in). Output: computed BMI score and standard adult reference category.',
+    },
+    limitations: {
+      es: 'No ofrece diagnóstico médico, ni aplica tablas específicas para menores de edad, embarazo, deportistas de alta masa muscular o composición corporal real.',
+      en: 'Not a medical diagnostic tool and does not use pediatric percentiles, pregnancy adjustments, or muscle/body-fat composition metrics.',
     },
     steps: {
       es: [
@@ -600,6 +696,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Conversor multipropósito para transformar magnitudes físicas de velocidad (km/h, mph, m/s, nudos), área (m², ha, km², acres), volumen (litros, galones, ml), energía y presión.',
       en: 'Multi-purpose physical unit converter covering speed (km/h, mph, m/s, knots), area (m², ha, km², acres), volume (liters, gallons, ml), energy, and pressure.',
     },
+    formats: {
+      es: 'Entrada: magnitud física + valor numérico + unidad de origen. Salida: conversión directa y tabla simultánea de equivalencias.',
+      en: 'Input: physical quantity category + numeric value + source unit. Output: direct target value plus full equivalents table.',
+    },
+    limitations: {
+      es: 'Utiliza factores fijos estándar (galón estadounidense líquido, kilocaloría termoquímica, etc.); para conversiones muy específicas de laboratorio o galón imperial revisa el factor de unidad.',
+      en: 'Uses standard conversion factors (e.g. US liquid gallon); double-check regional definitions such as imperial vs US liquid gallons for specialized engineering.',
+    },
     steps: {
       es: [
         'Selecciona la magnitud que deseas convertir (velocidad, área, volumen, energía o presión).',
@@ -648,6 +752,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Convierte al instante entre Celsius (°C), Fahrenheit (°F) y Kelvin (K). Al modificar cualquiera de las tres escalas, las otras dos se actualizan en tiempo real.',
       en: 'Convert simultaneously between Celsius (°C), Fahrenheit (°F), and Kelvin (K). Updating any scale instantly calculates the other two.',
+    },
+    formats: {
+      es: 'Entrada: cualquier número en °C, °F o K. Salida: las tres escalas sincronizadas y botones de temperaturas de referencia.',
+      en: 'Input: numeric value in °C, °F, or K. Output: all three scales synchronized live with reference presets.',
+    },
+    limitations: {
+      es: 'Cubre las tres escalas científicas y cotidianas principales (°C, °F, K); no incluye escalas históricas como Rankine o Réaumur.',
+      en: 'Covers °C, °F, and K; uncommon historical scales such as Rankine or Réaumur are not included.',
     },
     steps: {
       es: [
@@ -698,6 +810,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Transforma distancias entre milímetros, centímetros, metros, kilómetros, pulgadas, pies, yardas y millas con precisión inmediata.',
       en: 'Convert distances across millimeters, centimeters, meters, kilometers, inches, feet, yards, and miles with instant accuracy.',
     },
+    formats: {
+      es: 'Entrada: medida en mm, cm, m, km, pulgadas (in), pies (ft), yardas (yd) o millas (mi). Salida: valor convertido y equivalencias métricas/imperiales.',
+      en: 'Input: value in mm, cm, m, km, in, ft, yd, or mi. Output: direct conversion and metric/imperial equivalents.',
+    },
+    limitations: {
+      es: 'Opera con unidad única decimal (por ejemplo 5,75 pies); no acepta notación compuesta como "5 ft 9 in" en un mismo campo ni millas náuticas (disponibles en Velocidad/Unidades).',
+      en: 'Uses single decimal inputs (e.g., 5.75 ft) rather than compound feet-and-inches notation in one box.',
+    },
     steps: {
       es: [
         'Introduce la medida numérica.',
@@ -746,6 +866,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Convierte masas y pesos entre miligramos, gramos, kilogramos, toneladas métricas, onzas y libras en tiempo real.',
       en: 'Convert weights and masses between milligrams, grams, kilograms, metric tons, ounces, and pounds in real time.',
+    },
+    formats: {
+      es: 'Entrada: cantidad en mg, g, kg, toneladas métricas (t), onzas (oz) o libras (lb). Salida: equivalencias directas en todas las escalas.',
+      en: 'Input: weight in mg, g, kg, metric tons (t), oz, or lb. Output: direct conversion and full scale breakdown.',
+    },
+    limitations: {
+      es: 'Utiliza la libra internacional avoirdupois (453,59237 g) y tonelada métrica (1.000 kg), no onza troy de metales preciosos ni tonelada corta estadounidense.',
+      en: 'Uses standard international avoirdupois pounds (453.59237 g) and metric tonnes rather than troy ounces or US short tons.',
     },
     steps: {
       es: [
@@ -796,6 +924,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Convierte tamaños de archivos, memorias USB y discos duros entre unidades decimales (Bytes, KB, MB, GB, TB) y unidades binarias IEC (KiB, MiB, GiB, TiB).',
       en: 'Convert file sizes, USB drives, and disk capacities across decimal SI units (Bytes, KB, MB, GB, TB) and binary IEC units (KiB, MiB, GiB, TiB).',
     },
+    formats: {
+      es: 'Entrada: número en Bytes, KB, MB, GB, TB o KiB, MiB, GiB, TiB. Salida: equivalencias en base decimal 1000 y binaria 1024.',
+      en: 'Input: numeric capacity in Bytes, KB–TB or KiB–TiB. Output: side-by-side decimal (base 1000) and binary (base 1024) values.',
+    },
+    limitations: {
+      es: 'Mide almacenamiento en Bytes (B) y múltiplos; no calcula tasas de transferencia de red en bits por segundo (Mbps/Gbps).',
+      en: 'Converts storage bytes (B) rather than network bandwidth bitrates (Mbps/Gbps).',
+    },
     steps: {
       es: [
         'Introduce el tamaño de archivo o capacidad del disco.',
@@ -845,6 +981,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Convierte dólares (USD), euros (EUR), pesos mexicanos (MXN), libras (GBP) y más de 30 divisas internacionales usando tasas de referencia oficiales del Banco Central Europeo vía Frankfurter, con caché local para seguir calculando si pierdes conexión.',
       en: 'Convert USD, EUR, MXN, GBP, and 30+ global currencies using official European Central Bank reference rates via Frankfurter, with local caching so conversions keep working offline.',
     },
+    formats: {
+      es: 'Entrada: monto numérico y par de divisas entre más de 30 monedas fiat soportadas por Frankfurter/BCE. Salida: conversión directa, tasa unitaria y fecha de referencia.',
+      en: 'Input: amount and currency pair across 30+ fiat currencies from Frankfurter/ECB. Output: converted total, unit rate, and reference date.',
+    },
+    limitations: {
+      es: 'Consulta tipos de cambio de referencia publicados en días hábiles del BCE (no incluye criptomonedas ni cotización en tiempo real por segundo). Si estás sin conexión usa la última tasa guardada en caché local; bancos y casas de cambio pueden aplicar comisiones propias.',
+      en: 'Uses official ECB business-day reference rates (no cryptocurrencies or second-by-second forex ticks). Falls back to cached rates offline; banks may apply their own fees.',
+    },
     steps: {
       es: [
         'Introduce el importe en tu moneda de origen.',
@@ -893,18 +1037,26 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
   // F. DIGITAL TOOLS
   'dig-qr-gen': {
     overview: {
-      es: 'Crea códigos QR nítidos para sitios web, texto libre o credenciales de red Wi-Fi con colores personalizables y descarga directa en imagen PNG o vector SVG escalable.',
-      en: 'Generate crisp QR codes for URLs, plain text, or Wi-Fi credentials with custom colors and instant PNG or scalable SVG downloads.',
+      es: 'Crea códigos QR nítidos para enlaces web, texto libre o cadenas con formato estándar (como vCard o WIFI:) con colores personalizables y descarga directa en imagen PNG o vector SVG escalable.',
+      en: 'Generate crisp QR codes for web links, plain text, or standard formatted payloads (such as vCard or WIFI:) with custom colors and instant PNG or scalable SVG downloads.',
+    },
+    formats: {
+      es: 'Entrada: texto, URL o cadena estándar (hasta ~2.000 caracteres recomendados) + selección de color oscuro. Salida: vista previa instantánea y descarga en PNG o SVG.',
+      en: 'Input: URL, text, or formatted payload (up to ~2,000 characters recommended) plus foreground color. Output: instant preview and PNG or vector SVG download.',
+    },
+    limitations: {
+      es: 'Genera códigos QR estáticos directos (sin estadísticas de clics ni redirección dinámica ni incrustación de logotipo central). Textos demasiado largos vuelven muy denso el patrón y dificultan la lectura con cámaras sencillas.',
+      en: 'Generates static direct QR codes (no scan analytics, dynamic link editing, or center logo overlay). Very long strings create dense matrices that smaller cameras struggle to scan.',
     },
     steps: {
       es: [
-        'Elige el contenido del código QR (enlace URL, texto o datos de Wi-Fi).',
-        'Personaliza el color del código y del fondo asegurando buen contraste.',
+        'Escribe o pega tu enlace URL, texto o cadena de datos en el campo principal.',
+        'Personaliza el color del código asegurando alto contraste frente al fondo blanco.',
         'Descarga tu QR en PNG para compartir o en SVG para imprimir sin pixelado.',
       ],
       en: [
-        'Choose your QR payload (URL link, text, or Wi-Fi network details).',
-        'Customize foreground and background colors while keeping high contrast.',
+        'Type or paste your URL, text, or data payload into the input box.',
+        'Pick a high-contrast foreground color against the light background.',
         'Download as PNG for sharing or vector SVG for crisp printing.',
       ],
     },
@@ -929,12 +1081,12 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       },
       {
         q: {
-          es: '¿Puedo crear un QR para que mis invitados se conecten al Wi-Fi?',
-          en: 'Can I generate a QR code for guests to join my Wi-Fi?',
+          es: '¿Para qué sirve descargar el QR en SVG además de PNG?',
+          en: 'Why download SVG in addition to PNG?',
         },
         a: {
-          es: 'Sí, incluye modo específico de Wi-Fi para nombre de red, contraseña y tipo de seguridad.',
-          en: 'Yes, it includes a dedicated Wi-Fi mode for SSID, password, and encryption type.',
+          es: 'SVG es un formato vectorial escalable a cualquier tamaño para carteles o impresión profesional sin perder nitidez.',
+          en: 'SVG is a lossless vector format that scales cleanly to any poster or print size without pixelation.',
         },
       },
     ],
@@ -944,6 +1096,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Escanea códigos QR usando directamente la cámara de tu teléfono o computadora, o bien cargando una imagen o captura de pantalla almacenada en tu galería.',
       en: 'Decode QR codes live using your phone or laptop camera, or by uploading an image or screenshot stored on your device.',
+    },
+    formats: {
+      es: 'Entrada: cámara web en tiempo real o archivo de imagen (JPG, PNG, WEBP, GIF). Salida: texto decodificado copiable y enlace HTTP/HTTPS seguro si procede.',
+      en: 'Input: live camera video feed or saved image file (JPG, PNG, WEBP, GIF). Output: decoded plain text and safe clickable HTTP/HTTPS link.',
+    },
+    limitations: {
+      es: 'Lee códigos QR bidimensionales estándar (no códigos de barras lineales 1D como EAN/UPC). El escaneo en vivo requiere HTTPS y permiso de cámara en tu navegador; fotos muy borrosas o reflejos pueden impedir la lectura.',
+      en: 'Decodes 2D QR codes only (not 1D linear EAN/UPC barcodes). Live scanning requires HTTPS camera permission; strong glare or blurry images may fail to decode.',
     },
     steps: {
       es: [
@@ -994,6 +1154,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Crea contraseñas robustas y aleatorias usando la API criptográfica del navegador (crypto.getRandomValues) directamente en tu dispositivo, con control de longitud y tipos de caracteres.',
       en: 'Generate strong random passwords using your browser’s cryptographic API (crypto.getRandomValues) directly on-device, with full length and character controls.',
     },
+    formats: {
+      es: 'Entrada: longitud (8 a 64 caracteres) y casillas de mayúsculas, minúsculas, números y símbolos. Salida: contraseña aleatoria copiable con indicador de fortaleza.',
+      en: 'Input: length (8 to 64 chars) and character class toggles. Output: random password with strength meter and copy button.',
+    },
+    limitations: {
+      es: 'No almacena tus contraseñas ni funciona como gestor de claves ni verifica si una contraseña aparece en filtraciones previas; recuerda guardarla en un lugar seguro.',
+      en: 'Does not act as a saved password vault or check external breach databases; make sure to store your generated password safely.',
+    },
     steps: {
       es: [
         'Elige la longitud recomendada (12 a 32 caracteres o más).',
@@ -1042,6 +1210,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Genera lotes de códigos alfanuméricos, PINs numéricos, identificadores UUID v4 o sorteos numéricos aleatorios para cupones, pruebas de software o rifas.',
       en: 'Generate batches of alphanumeric promo codes, numeric PINs, UUID v4 identifiers, or random number draws for vouchers, software testing, or raffles.',
+    },
+    formats: {
+      es: 'Entrada: modo (alfanumérico, PIN, UUID v4 o rango numérico), longitud, prefijo opcional y cantidad por lote. Salida: lista numerada lista para copiar.',
+      en: 'Input: mode (alphanumeric, PIN, UUID v4, or range), length, prefix, and batch quantity. Output: formatted list ready to copy.',
+    },
+    limitations: {
+      es: 'Los códigos generados son aleatorios locales de sesión; no comprueba unicidad contra bases de datos externas ni sustituye tokens criptográficos firmados por servidor.',
+      en: 'Codes are generated randomly on-device without checking uniqueness against an external database or replacing server-signed auth tokens.',
     },
     steps: {
       es: [
@@ -1092,6 +1268,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Cronómetro digital preciso basado en reloj de sistema de alta resolución para medir intervalos y registrar tiempos parciales por vuelta sin desfases aunque cambies de pestaña.',
       en: 'Accurate digital stopwatch powered by high-resolution timestamps to time intervals and record split laps without drifting across tab switches.',
     },
+    formats: {
+      es: 'Entrada: controles Iniciar, Pausar, Vuelta y Reiniciar. Salida: lectura en milisegundos/centésimas y tabla de vueltas parciales de la sesión.',
+      en: 'Input: Start, Pause, Lap, and Reset controls. Output: live elapsed readout and recorded session lap table.',
+    },
+    limitations: {
+      es: 'El cronómetro funciona mientras la pestaña siga abierta; si cierras la pestaña o recargas la página, el tiempo en curso y la tabla de vueltas se reinician.',
+      en: 'Runs while the browser tab stays open; closing or refreshing the page resets the active timer and session lap log.',
+    },
     steps: {
       es: [
         'Pulsa Iniciar para comenzar el conteo.',
@@ -1141,6 +1325,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Temporizador de cuenta regresiva con botones rápidos (1, 5, 10, 15, 30 min) o duración personalizada y aviso sonoro mediante sintetizador web integrado al finalizar.',
       en: 'Countdown timer with quick presets (1, 5, 10, 15, 30 min) or custom durations and an integrated browser audio chime when time runs out.',
     },
+    formats: {
+      es: 'Entrada: accesos rápidos o minutos/segundos personalizados. Salida: cuenta regresiva en vivo y tono sonoro Web Audio al llegar a 00:00.',
+      en: 'Input: quick presets or custom minutes/seconds. Output: live countdown and Web Audio completion chime at 00:00.',
+    },
+    limitations: {
+      es: 'Requiere mantener abierta la pestaña del navegador y volumen activado; si el teléfono entra en suspensión profunda o silencio, la alerta sonora puede quedar restringida por el sistema.',
+      en: 'Requires the browser tab to remain open with audio unmuted; deep mobile sleep or silent mode may restrict playback.',
+    },
     steps: {
       es: [
         'Selecciona un tiempo rápido o ajusta minutos y segundos manualmente.',
@@ -1189,6 +1381,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Consulta un calendario mensual interactivo limpio para ubicar días de la semana y calcula la diferencia exacta en días, semanas y meses aproximados entre dos fechas cualesquiera.',
       en: 'Browse a clean interactive monthly calendar to check weekdays and compute the exact difference in days, weeks, and months between any two dates.',
+    },
+    formats: {
+      es: 'Entrada: navegación mensual + fecha inicial y final. Salida: cuadrícula mensual interactiva, total de días naturales y semanas exactas.',
+      en: 'Input: month navigation plus start and end dates. Output: interactive calendar grid with exact day and week span.',
+    },
+    limitations: {
+      es: 'Es una herramienta de consulta y cálculo de fechas; no guarda eventos personales ni se sincroniza con calendarios externos (Google Calendar/Apple), y cuenta días naturales (sin excluir festivos laborales).',
+      en: 'Provides calendar browsing and total calendar-day math only; it does not save events, sync external calendars, or exclude local public holidays.',
     },
     steps: {
       es: [
@@ -1241,6 +1441,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Organizador ligero de tareas pendientes con niveles de prioridad, filtros por estado (todas, pendientes, completadas) y guardado automático local en tu navegador.',
       en: 'Lightweight daily to-do manager with priority levels, status filters (all, active, completed), and automatic local browser saving.',
     },
+    formats: {
+      es: 'Entrada: descripción de tarea, nivel de prioridad (alta, media, baja) y estado completado. Salida: lista filtrable persistida en almacenamiento local.',
+      en: 'Input: task description, priority level (high, medium, low), and completion state. Output: filterable list persisted in browser storage.',
+    },
+    limitations: {
+      es: 'Las tareas se guardan únicamente en el navegador y dispositivo actual mediante localStorage; no existe sincronización en la nube entre dispositivos ni colaboración multiusuario.',
+      en: 'Tasks persist strictly inside your current browser via localStorage; there is no cloud cross-device sync or team sharing.',
+    },
     steps: {
       es: [
         'Escribe una tarea nueva, elige su prioridad y añádela.',
@@ -1289,6 +1497,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Bloc de notas rápido para capturar apuntes, borradores o listas con múltiples notas, buscador instantáneo, guardado local automático y descarga directa en TXT o Markdown.',
       en: 'Fast notepad for capturing drafts, reminders, or meeting notes with multi-note tabs, instant search, auto-saving, and TXT or Markdown export.',
+    },
+    formats: {
+      es: 'Entrada: título y cuerpo en texto plano o Markdown. Salida: autoguardado local, copia al portapapeles y descarga en archivo .txt o .md.',
+      en: 'Input: plain text or Markdown title and body. Output: local auto-save, clipboard copy, and .txt or .md file export.',
+    },
+    limitations: {
+      es: 'Almacena tus notas en localStorage sin cifrado adicional ni copia en servidor; si borras los datos del navegador puedes perder las notas no exportadas a .txt/.md.',
+      en: 'Stores notes in browser localStorage without cloud backup; clearing browser site data deletes notes that were not exported to .txt/.md.',
     },
     steps: {
       es: [
@@ -1339,6 +1555,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Toma cualquier lista desordenada línea por línea para ordenarla alfabéticamente (A-Z o Z-A), eliminar elementos duplicados, numerarla o añadir viñetas en segundos.',
       en: 'Take any raw line-by-line list and sort it alphabetically (A-Z or Z-A), strip duplicates, number items, or add clean bullets in seconds.',
     },
+    formats: {
+      es: 'Entrada: elementos separados por salto de línea. Salida: lista ordenada, filtrada, numerada o con viñetas lista para copiar o descargar en TXT.',
+      en: 'Input: newline-separated items. Output: sorted, deduplicated, numbered, or bulleted list ready to copy or download as TXT.',
+    },
+    limitations: {
+      es: 'Procesa una entrada por línea sin subniveles anidados ni columnas tipo hoja de cálculo; si buscas tablas o filtros complejos conviene exportar a CSV/XLSX.',
+      en: 'Works on flat one-item-per-line text without nested sublists or multi-column table sorting.',
+    },
     steps: {
       es: [
         'Pega o escribe un elemento por línea.',
@@ -1388,6 +1612,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
       es: 'Tablero visual sencillo de tres columnas (Nueva, En marcha, Lista) para capturar ideas de proyectos, contenidos o tareas creativas y seguir su progreso localmente.',
       en: 'Simple three-stage board (New, Active, Done) to capture project ideas, content topics, or creative sparks and track their progress locally.',
     },
+    formats: {
+      es: 'Entrada: tarjetas de texto clasificadas en Nueva, En marcha y Lista. Salida: tablero interactivo persistido localmente en tu dispositivo.',
+      en: 'Input: idea cards organized into New, Active, and Done stages. Output: interactive local board saved in browser storage.',
+    },
+    limitations: {
+      es: 'Mantiene tres columnas fijas sin adjuntos de imagen, fechas límite ni sincronización entre dispositivos distintos.',
+      en: 'Uses three fixed columns without file attachments, due-date reminders, or multi-device cloud sync.',
+    },
     steps: {
       es: [
         'Añade una idea nueva indicando título y nota breve opcional.',
@@ -1436,6 +1668,14 @@ export const TOOL_GUIDES_PART2: Partial<Record<ToolId, ToolGuideContent>> = {
     overview: {
       es: 'Temporizador de productividad basado en la técnica Pomodoro: alterna bloques de concentración profunda de 25 minutos con descansos cortos de 5 minutos y descansos largos de 15 minutos con alerta sonora.',
       en: 'Focus timer built around the Pomodoro technique: alternate 25-minute deep-work sprints with 5-minute short breaks and 15-minute long breaks with an audio chime.',
+    },
+    formats: {
+      es: 'Entrada: modo Enfoque (25 min), Descanso corto (5 min) o Descanso largo (15 min) con controles Iniciar/Pausar/Reiniciar. Salida: contador regresivo, campana sonora y registro local de sesiones.',
+      en: 'Input: Focus (25 min), Short Break (5 min), or Long Break (15 min) controls. Output: countdown display, audio chime, and local session counter.',
+    },
+    limitations: {
+      es: 'Usa los bloques clásicos fijos de 25/5/15 minutos; si necesitas duraciones libres de estudio o cocina usa "Temporizador". Requiere mantener la pestaña abierta para el sonido final.',
+      en: 'Uses fixed classic 25/5/15 minute presets; for arbitrary durations use "Countdown Timer". Requires the browser tab to stay open for the chime.',
     },
     steps: {
       es: [

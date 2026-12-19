@@ -34,9 +34,11 @@ function upsertLink(rel: string, href: string, hreflang?: string): void {
   el.setAttribute('href', href);
 }
 
+const PUBLIC_SITE_ORIGIN = 'https://zyvoria.ai.studio';
+
 export const SeoHead: React.FC<SeoHeadProps> = ({ lang, tab, category, toolId }) => {
   useEffect(() => {
-    const origin = window.location.origin;
+    const origin = PUBLIC_SITE_ORIGIN;
     const meta = getRouteSeoMeta({ lang, tab, category, toolId }, origin);
 
     document.documentElement.lang = meta.lang;
@@ -56,7 +58,7 @@ export const SeoHead: React.FC<SeoHeadProps> = ({ lang, tab, category, toolId })
     upsertLink('alternate', esUrl, 'x-default');
 
     upsertMeta('property', 'og:type', 'website');
-    upsertMeta('property', 'og:site_name', 'EVERYTOOL');
+    upsertMeta('property', 'og:site_name', 'Zyvoria');
     upsertMeta('property', 'og:title', meta.title);
     upsertMeta('property', 'og:description', meta.description);
     upsertMeta('property', 'og:url', canonicalUrl);
@@ -83,8 +85,8 @@ export const SeoHead: React.FC<SeoHeadProps> = ({ lang, tab, category, toolId })
           '@type': 'HowTo',
           name:
             lang === 'en'
-              ? `How to use ${meta.title.replace(/\s*\|\s*EVERYTOOL$/, '')}`
-              : `Cómo usar ${meta.title.replace(/\s*\|\s*EVERYTOOL$/, '')}`,
+              ? `How to use ${meta.title.replace(/\s*\|\s*Zyvoria$/, '')}`
+              : `Cómo usar ${meta.title.replace(/\s*\|\s*Zyvoria$/, '')}`,
           description: guide.overview[lang],
           step: guide.steps[lang].map((stepText, idx) => ({
             '@type': 'HowToStep',
@@ -120,10 +122,10 @@ export const SeoHead: React.FC<SeoHeadProps> = ({ lang, tab, category, toolId })
       });
     }
 
-    let scriptEl = document.head.querySelector<HTMLScriptElement>('script#everytool-jsonld');
+    let scriptEl = document.head.querySelector<HTMLScriptElement>('script#zyvoria-jsonld');
     if (!scriptEl) {
       scriptEl = document.createElement('script');
-      scriptEl.id = 'everytool-jsonld';
+      scriptEl.id = 'zyvoria-jsonld';
       scriptEl.type = 'application/ld+json';
       document.head.appendChild(scriptEl);
     }

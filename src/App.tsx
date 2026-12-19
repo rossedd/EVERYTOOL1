@@ -1,11 +1,13 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Clock,
   Grid,
   Heart,
   HelpCircle,
   History,
   Home,
+  Layers,
   Monitor,
   Moon,
   Search,
@@ -16,6 +18,7 @@ import {
   Trash2,
   WifiOff,
   X,
+  Zap,
 } from 'lucide-react';
 import { CATEGORIES, TOOLS, getCategoryById, getToolById, searchTools } from './data/tools';
 import {
@@ -30,18 +33,22 @@ import { translations } from './i18n/translations';
 import { useAppState } from './hooks/useAppState';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import type { CategoryId, Language, NavTab, ThemeMode, ToolId } from './types';
-import { EverytoolLogo } from './components/Logo';
+import { ZyvoriaLogo } from './components/Logo';
 import { ToolIcon } from './components/IconMap';
 import { ToolCard } from './components/ToolCard';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { AdSlot } from './components/AdSlot';
 import { SeoHead } from './components/SeoHead';
+import { PrivacyConsentBanner } from './components/PrivacyConsentBanner';
 
 const ToolWorkspace = lazy(() =>
   import('./components/ToolWorkspace').then((m) => ({ default: m.ToolWorkspace }))
 );
 const SettingsView = lazy(() =>
   import('./components/SettingsView').then((m) => ({ default: m.SettingsView }))
+);
+const LegalPageView = lazy(() =>
+  import('./components/LegalPages').then((m) => ({ default: m.LegalPageView }))
 );
 
 const QUICK_SEARCH_EXAMPLES = {
@@ -50,6 +57,19 @@ const QUICK_SEARCH_EXAMPLES = {
 };
 
 export default function App() {
+  const initialRoute = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return {
+        lang: 'es' as Language,
+        tab: 'home' as NavTab,
+        category: 'all' as const,
+        toolId: null,
+        isMatched: true,
+      };
+    }
+    return parseRoute(window.location.pathname, 'es');
+  }, []);
+
   const {
     lang,
     setLang,
@@ -66,18 +86,16 @@ export default function App() {
     saveProfile,
     adPrefs,
     updateAdPrefs,
+    consent,
+    setConsent,
     clearAllLocalData,
-  } = useAppState();
+  } = useAppState(initialRoute.isMatched ? initialRoute.lang : undefined);
+
+  const [consentDismissed, setConsentDismissed] = useState(false);
+  const [consentModalForced, setConsentModalForced] = useState(false);
+  const showConsentBanner = consentModalForced || (consent === 'unset' && !consentDismissed);
 
   const isOnline = useOnlineStatus();
-
-  const initialRoute = useMemo(() => {
-    if (typeof window === 'undefined') {
-      return { lang, tab: 'home' as NavTab, category: 'all' as const, toolId: null, isMatched: true };
-    }
-    return parseRoute(window.location.pathname, lang);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const [activeTab, setActiveTab] = useState<NavTab>(initialRoute.tab);
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>(
@@ -89,15 +107,6 @@ export default function App() {
     return new URLSearchParams(window.location.search).get('q') || '';
   });
 
-  // Ensure URL-defined language wins on direct deep-link visit
-  useEffect(() => {
-    if (initialRoute.isMatched && initialRoute.lang !== lang) {
-      setLang(initialRoute.lang);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Support browser Back/Forward navigation across all routes
   useEffect(() => {
     const onPopState = () => {
       const parsed = parseRoute(window.location.pathname, lang);
@@ -167,10 +176,22 @@ export default function App() {
     setLang(nextLang);
     if (activeToolId) {
       pushPath(getToolPath(activeToolId, nextLang));
+    } else if (activeTab === 'not-found') {
+      setActiveTab('home');
+      pushPath(getHomePath(nextLang));
     } else {
       pushPath(getTabPath(activeTab, nextLang, selectedCategory));
     }
   };
+
+  const handleToolAction = useCallback(
+    (summary: string) => {
+      if (activeToolId) {
+        recordHistoryAction(activeToolId, summary);
+      }
+    },
+    [activeToolId, recordHistoryAction]
+  );
 
   const handleBackFromTool = () => {
     if (activeTab === 'categories') {
@@ -215,24 +236,25 @@ export default function App() {
     : t.home.welcomePrefix;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F8FC] text-[#263653] dark:bg-[#121A2B] dark:text-white transition-colors duration-150">
+    <div className="min-h-screen flex flex-col bg-[#F8F9FC] text-[#242336] dark:bg-[#111114] dark:text-white transition-colors duration-150">
       <SeoHead lang={lang} tab={activeTab} category={selectedCategory} toolId={activeToolId} />
 
-      {/* Header with EVERYTOOL Logo, Nav Links (Desktop), Language & Theme */}
-      <header className="sticky top-0 z-30 h-14 md:h-16 border-b border-slate-200/80 dark:border-[#2F4164] bg-white/92 dark:bg-[#1D2942]/92 backdrop-blur-md">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-30 h-14 md:h-16 border-b border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF]/92 dark:bg-[#1D1D24]/92 backdrop-blur-md">
         <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4 md:gap-8">
-          {/* Zone 1: Brand Wordmark + Custom Geometric Logo */}
           <a
             href={getHomePath(lang)}
             onClick={(e) => handleLinkClick(e, () => navigateTab('home'))}
-            className="text-lg font-extrabold tracking-tight font-display text-[#263653] dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2.5"
+            className="text-lg font-extrabold tracking-tight font-display text-[#242336] dark:text-white whitespace-nowrap shrink-0 flex items-center gap-2.5"
           >
-            <EverytoolLogo size={30} className="shrink-0 shadow-sm rounded-lg" />
-            <span>EVERYTOOL</span>
+            <ZyvoriaLogo size={32} className="shrink-0 shadow-sm rounded-lg" />
+            <span>Zyvoria</span>
           </a>
 
-          {/* Zone 2: Desktop Navigation Links */}
-          <nav aria-label="Primary Navigation" className="hidden md:flex items-center gap-6 text-sm font-medium">
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden md:flex items-center gap-6 text-sm font-medium"
+          >
             {(
               [
                 { id: 'home', label: t.nav.home },
@@ -250,8 +272,8 @@ export default function App() {
                   onClick={(e) => handleLinkClick(e, () => navigateTab(item.id))}
                   className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors ${
                     active
-                      ? 'border-[#7957E8] text-[#7957E8] dark:border-[#20C9C3] dark:text-[#20C9C3] font-semibold'
-                      : 'border-transparent text-slate-600 dark:text-slate-300 hover:text-[#263653] dark:hover:text-white'
+                      ? 'border-[#7652D6] text-[#7652D6] dark:border-[#A78BFA] dark:text-[#A78BFA] font-semibold'
+                      : 'border-transparent text-[#626477] dark:text-[#C4C4D0] hover:text-[#242336] dark:hover:text-white'
                   }`}
                 >
                   {item.label}
@@ -260,7 +282,6 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Language Switcher, Convenient Theme Quick-Switch & Install */}
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton lang={lang} compact />
             <button
@@ -274,20 +295,20 @@ export default function App() {
                   : t.settings.themeSystem
               }
               aria-label={t.settings.themeLabel}
-              className="min-w-[40px] min-h-[40px] rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#263653] text-[#263653] dark:text-white hover:border-[#7957E8] dark:hover:border-[#20C9C3] flex items-center justify-center transition-colors shrink-0"
+              className="min-w-[40px] min-h-[40px] rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#272731] text-[#242336] dark:text-white hover:border-[#7652D6] dark:hover:border-[#A78BFA] flex items-center justify-center transition-colors shrink-0"
             >
               {theme === 'light' ? (
-                <Sun className="w-4 h-4 text-[#7957E8]" />
+                <Sun className="w-4 h-4 text-[#7652D6]" />
               ) : theme === 'dark' ? (
-                <Moon className="w-4 h-4 text-[#20C9C3]" />
+                <Moon className="w-4 h-4 text-[#5EEAD4]" />
               ) : (
-                <Monitor className="w-4 h-4 text-[#7957E8] dark:text-[#20C9C3]" />
+                <Monitor className="w-4 h-4 text-[#397BFA] dark:text-[#60A5FA]" />
               )}
             </button>
             <button
               type="button"
               onClick={() => switchLanguage(lang === 'es' ? 'en' : 'es')}
-              className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#263653] text-xs font-bold text-[#263653] dark:text-white hover:border-[#7957E8] dark:hover:border-[#20C9C3] whitespace-nowrap shrink-0 transition-colors"
+              className="min-h-[40px] px-3 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#272731] text-xs font-bold text-[#242336] dark:text-white hover:border-[#7652D6] dark:hover:border-[#A78BFA] whitespace-nowrap shrink-0 transition-colors"
               aria-label="Switch language"
             >
               {lang === 'es' ? 'ES · EN' : 'EN · ES'}
@@ -296,20 +317,20 @@ export default function App() {
         </div>
       </header>
 
-      {/* Real Connectivity Offline Banner */}
+      {/* Offline Banner */}
       {!isOnline && (
-        <div className="bg-[#FF718B] text-white text-xs font-medium px-4 py-2 flex items-center justify-center gap-2">
+        <div className="bg-[#FF8066] text-[#242336] text-xs font-semibold px-4 py-2 flex items-center justify-center gap-2">
           <WifiOff className="w-3.5 h-3.5 shrink-0" />
           <span>{t.common.offlineBanner}</span>
         </div>
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:pb-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24 md:pb-12">
         {activeToolId ? (
           <Suspense
             fallback={
-              <div className="max-w-3xl mx-auto rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              <div className="max-w-3xl mx-auto rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-8 text-center text-sm text-[#626477] dark:text-[#C4C4D0]">
                 {t.common.processing}
               </div>
             }
@@ -318,10 +339,11 @@ export default function App() {
               toolId={activeToolId}
               lang={lang}
               isFavorite={favorites.includes(activeToolId)}
-              adsEnabled={adPrefs.allowDiscreetAds}
+              adsEnabled={adPrefs.allowDiscreetAds && consent === 'accepted'}
+              consent={consent}
               onBack={handleBackFromTool}
               onToggleFavorite={toggleFavorite}
-              onAction={(summary) => recordHistoryAction(activeToolId, summary)}
+              onAction={handleToolAction}
               onOpenSettings={() => navigateTab('settings')}
               onOpenTool={openTool}
               onOpenCategory={(cat) => navigateTab('categories', cat)}
@@ -329,81 +351,156 @@ export default function App() {
             />
           </Suspense>
         ) : activeTab === 'home' ? (
-          <div className="space-y-8">
-            {/* 4 & 5 & 6: Welcome Message, Main Headline & Prominent Search */}
-            <section className="relative overflow-hidden rounded-3xl bg-white dark:bg-[#1D2942] border border-slate-200/80 dark:border-[#2F4164] shadow-[0_6px_24px_-8px_rgba(38,54,83,0.08)] p-5 sm:p-8 space-y-5">
-              {/* Subtle brand accent bar at top */}
+          <div className="space-y-9">
+            {/* Hero Section */}
+            <section className="relative overflow-hidden rounded-3xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] shadow-[0_10px_36px_-12px_rgba(36,35,54,0.08)] dark:shadow-[0_10px_36px_-12px_rgba(0,0,0,0.45)] p-5 sm:p-8 lg:p-9">
+              {/* Subtle Multi-Color Ambient Glow */}
               <div
                 aria-hidden="true"
-                className="h-1 w-24 rounded-full bg-gradient-to-r from-[#7957E8] via-[#20C9C3] to-[#FF718B]"
+                className="pointer-events-none absolute -top-24 -right-20 w-72 h-72 rounded-full bg-gradient-to-br from-[#7652D6]/14 via-[#397BFA]/12 to-[#43C6B7]/14 dark:from-[#A78BFA]/12 dark:via-[#60A5FA]/10 dark:to-[#5EEAD4]/12 blur-2xl"
               />
 
-              <div className="max-w-2xl space-y-2">
-                <p className="text-xs sm:text-sm font-semibold text-[#7957E8] dark:text-[#20C9C3]">
-                  {welcomeMessage}
-                </p>
-                <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#263653] dark:text-white [text-wrap:balance]">
-                  {t.home.heroTitle}
-                </h1>
-                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {t.home.heroSubtitle}
-                </p>
-              </div>
+              <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                <div className="lg:col-span-8 space-y-5">
+                  {/* Balanced 4-Segment Geometric Accent Bar */}
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-1.5 w-10 rounded-full bg-[#7652D6] dark:bg-[#A78BFA]" />
+                    <span className="h-1.5 w-6 rounded-full bg-[#397BFA] dark:bg-[#60A5FA]" />
+                    <span className="h-1.5 w-4 rounded-full bg-[#43C6B7] dark:bg-[#5EEAD4]" />
+                    <span className="h-1.5 w-3 rounded-full bg-[#EF75B5] dark:bg-[#F472B6]" />
+                  </div>
 
-              {/* Prominent Search Bar */}
-              <div className="space-y-3">
-                <div className="relative">
-                  <Search className="w-5 h-5 text-[#7957E8] dark:text-[#20C9C3] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t.home.searchPlaceholder}
-                    className="w-full min-h-[52px] pl-12 pr-11 rounded-2xl border border-slate-200 dark:border-[#344970] bg-[#F7F8FC] dark:bg-[#131C2F] text-sm text-[#263653] dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#7957E8] dark:focus:ring-[#20C9C3]"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-[#FF718B]"
-                      aria-label="Clear search"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
+                  <div className="space-y-2.5">
+                    <p className="text-xs sm:text-sm font-bold text-[#7652D6] dark:text-[#A78BFA]">
+                      {welcomeMessage}
+                    </p>
+                    <h1 className="text-2xl sm:text-4xl lg:text-[40px] font-extrabold tracking-tight text-[#242336] dark:text-white leading-[1.12] [text-wrap:balance]">
+                      {t.home.heroTitle}
+                    </h1>
+                    <p className="text-sm sm:text-base text-[#626477] dark:text-[#C4C4D0] leading-relaxed max-w-2xl">
+                      {t.home.heroSubtitle}
+                    </p>
+                  </div>
+
+                  {/* Prominent Search Bar */}
+                  <div className="space-y-3">
+                    <div className="relative">
+                      <Search className="w-5 h-5 text-[#7652D6] dark:text-[#A78BFA] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="search"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder={t.home.searchPlaceholder}
+                        className="w-full min-h-[54px] pl-12 pr-11 rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#F8F9FC] dark:bg-[#141419] text-sm text-[#242336] dark:text-white placeholder:text-[#626477]/70 dark:placeholder:text-[#C4C4D0]/60 focus:outline-none focus:ring-2 focus:ring-[#7652D6] dark:focus:ring-[#A78BFA] transition-shadow"
+                      />
+                      {searchQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setSearchQuery('')}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] flex items-center justify-center text-[#626477] hover:text-[#D64A2E] dark:text-[#C4C4D0] dark:hover:text-[#FF8066]"
+                          aria-label="Clear search"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+
+                    {!searchQuery && (
+                      <div className="flex flex-wrap gap-2">
+                        {QUICK_SEARCH_EXAMPLES[lang].map((ex) => (
+                          <button
+                            key={ex}
+                            type="button"
+                            onClick={() => setSearchQuery(ex)}
+                            className="px-3 py-1.5 min-h-[36px] rounded-xl bg-[#F8F9FC] dark:bg-[#272731] border border-[#E5E7F0] dark:border-[#2D2D38] hover:border-[#7652D6] dark:hover:border-[#A78BFA] text-xs font-medium text-[#242336] dark:text-[#C4C4D0] hover:text-[#7652D6] dark:hover:text-white transition-colors"
+                          >
+                            {ex}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                {/* Quick search intent examples */}
+                {/* Right Highlight Panel (Platform Overview) */}
                 {!searchQuery && (
-                  <div className="flex flex-wrap gap-2">
-                    {QUICK_SEARCH_EXAMPLES[lang].map((ex) => (
-                      <button
-                        key={ex}
-                        type="button"
-                        onClick={() => setSearchQuery(ex)}
-                        className="px-3 py-1.5 min-h-[36px] rounded-xl bg-[#F7F8FC] dark:bg-[#263653] border border-slate-200/80 dark:border-[#344970] hover:border-[#7957E8] dark:hover:border-[#20C9C3] text-xs font-medium text-[#263653] dark:text-slate-200 transition-colors"
-                      >
-                        {ex}
-                      </button>
-                    ))}
+                  <div className="lg:col-span-4 rounded-2xl bg-[#F8F9FC] dark:bg-[#141419] border border-[#E5E7F0] dark:border-[#2D2D38] p-4 sm:p-5 space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] p-3.5">
+                        <div className="text-2xl font-extrabold font-display text-[#7652D6] dark:text-[#A78BFA] tabular-nums">
+                          {TOOLS.length}
+                        </div>
+                        <div className="text-xs font-semibold text-[#626477] dark:text-[#C4C4D0] mt-0.5">
+                          {lang === 'es' ? 'Herramientas gratis' : 'Free tools'}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] p-3.5">
+                        <div className="text-2xl font-extrabold font-display text-[#397BFA] dark:text-[#60A5FA] tabular-nums">
+                          {CATEGORIES.length}
+                        </div>
+                        <div className="text-xs font-semibold text-[#626477] dark:text-[#C4C4D0] mt-0.5">
+                          {lang === 'es' ? 'Categorías útiles' : 'Core categories'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2.5 text-xs text-[#626477] dark:text-[#C4C4D0]">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-[#43C6B7]/15 dark:bg-[#5EEAD4]/15 text-[#0F8C7E] dark:text-[#5EEAD4] flex items-center justify-center shrink-0">
+                          <Shield className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="font-medium text-[#242336] dark:text-white">
+                          {t.home.localProcessingNote}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-[#FFD166]/25 dark:bg-[#FFD166]/15 text-[#8A5A00] dark:text-[#FFD166] flex items-center justify-center shrink-0">
+                          <Zap className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="font-medium text-[#242336] dark:text-white">
+                          {lang === 'es'
+                            ? 'Sin cuentas ni límites artificiales'
+                            : 'No sign-ups or artificial limits'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-7 h-7 rounded-lg bg-[#EF75B5]/15 dark:bg-[#F472B6]/15 text-[#B8327B] dark:text-[#F472B6] flex items-center justify-center shrink-0">
+                          <Layers className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="font-medium text-[#242336] dark:text-white">
+                          {lang === 'es'
+                            ? 'PDF, Office, fotos, cálculo y más'
+                            : 'PDF, Office, images, math & more'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <a
+                      href={getCategoriesPath(lang, 'all')}
+                      onClick={(e) => handleLinkClick(e, () => navigateTab('categories', 'all'))}
+                      className="w-full min-h-[44px] px-4 rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors shadow-sm"
+                    >
+                      <span>{lang === 'es' ? 'Explorar catálogo completo' : 'Explore full catalog'}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </a>
                   </div>
                 )}
               </div>
 
               {/* Live Search Results */}
               {searchQuery.trim() && (
-                <div className="pt-2 space-y-3">
+                <div className="relative pt-6 mt-6 border-t border-[#E5E7F0] dark:border-[#2D2D38] space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-[#263653] dark:text-white">
+                    <span className="font-bold text-[#242336] dark:text-white">
                       {t.home.searchResults} ({searchResults.length})
                     </span>
                   </div>
                   {searchResults.length === 0 ? (
-                    <div className="rounded-2xl bg-[#F7F8FC] dark:bg-[#131C2F] p-5 text-center space-y-1">
-                      <p className="text-sm font-medium text-[#263653] dark:text-white">
+                    <div className="rounded-2xl bg-[#F8F9FC] dark:bg-[#141419] border border-[#E5E7F0] dark:border-[#2D2D38] p-5 text-center space-y-1">
+                      <p className="text-sm font-semibold text-[#242336] dark:text-white">
                         {t.home.noResults}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-[#626477] dark:text-[#C4C4D0]">
                         {t.home.trySearching}
                       </p>
                     </div>
@@ -425,10 +522,10 @@ export default function App() {
               )}
             </section>
 
-            {/* 7. Quick Access to Popular Tools */}
+            {/* Quick Access */}
             {!searchQuery.trim() && (
-              <section className="space-y-3">
-                <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+              <section className="space-y-3.5">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#242336] dark:text-white">
                   {t.home.quickAccessSection}
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -439,18 +536,18 @@ export default function App() {
                         key={tool.id}
                         href={getToolPath(tool.id, lang)}
                         onClick={(e) => handleLinkClick(e, () => openTool(tool.id))}
-                        className="group rounded-2xl bg-white dark:bg-[#1D2942] border border-slate-200/80 dark:border-[#2F4164] shadow-[0_2px_8px_-2px_rgba(38,54,83,0.05)] hover:border-[#7957E8]/50 dark:hover:border-[#20C9C3]/60 active:scale-[0.98] p-3.5 flex flex-col items-start gap-2.5 text-left transition-all"
+                        className="group rounded-2xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] shadow-[0_2px_10px_-2px_rgba(36,35,54,0.04)] hover:shadow-[0_10px_24px_-8px_rgba(118,82,214,0.16)] hover:-translate-y-0.5 hover:border-[#7652D6]/50 dark:hover:border-[#A78BFA]/55 active:scale-[0.98] p-4 flex flex-col items-start gap-3 text-left transition-all"
                       >
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center transition-transform duration-150 group-hover:scale-105 ${
                             cat
                               ? `${cat.accentBg} ${cat.accentText} ${cat.darkAccentBg} ${cat.darkAccentText}`
-                              : 'bg-[#7957E8]/12 text-[#7957E8]'
+                              : 'bg-[#7652D6]/12 text-[#7652D6] dark:bg-[#A78BFA]/15 dark:text-[#A78BFA]'
                           }`}
                         >
                           <ToolIcon name={tool.iconName} className="w-5 h-5" />
                         </div>
-                        <span className="text-xs font-bold text-[#263653] dark:text-white line-clamp-2 leading-snug">
+                        <span className="text-xs font-bold text-[#242336] dark:text-white line-clamp-2 leading-snug">
                           {tool.name[lang]}
                         </span>
                       </a>
@@ -460,17 +557,17 @@ export default function App() {
               </section>
             )}
 
-            {/* 8. Favorites Section */}
+            {/* Favorites */}
             {!searchQuery.trim() && favoriteToolItems.length > 0 && (
-              <section className="space-y-3">
+              <section className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#242336] dark:text-white">
                     {t.home.favoritesSection}
                   </h2>
                   <a
                     href={getTabPath('favorites', lang)}
                     onClick={(e) => handleLinkClick(e, () => navigateTab('favorites'))}
-                    className="text-xs font-semibold text-[#7957E8] dark:text-[#20C9C3] hover:underline min-h-[36px] inline-flex items-center"
+                    className="text-xs font-bold text-[#7652D6] dark:text-[#A78BFA] hover:underline min-h-[36px] inline-flex items-center"
                   >
                     {t.home.viewAll}
                   </a>
@@ -491,17 +588,17 @@ export default function App() {
               </section>
             )}
 
-            {/* 9. Recently Used Section */}
+            {/* Recently Used */}
             {!searchQuery.trim() && recentToolItems.length > 0 && (
-              <section className="space-y-3">
+              <section className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#242336] dark:text-white">
                     {t.home.recentSection}
                   </h2>
                   <a
                     href={getTabPath('history', lang)}
                     onClick={(e) => handleLinkClick(e, () => navigateTab('history'))}
-                    className="text-xs font-semibold text-[#7957E8] dark:text-[#20C9C3] hover:underline min-h-[36px] inline-flex items-center"
+                    className="text-xs font-bold text-[#7652D6] dark:text-[#A78BFA] hover:underline min-h-[36px] inline-flex items-center"
                   >
                     {t.home.viewAll}
                   </a>
@@ -522,17 +619,17 @@ export default function App() {
               </section>
             )}
 
-            {/* 10. Main Categories Grid */}
+            {/* Categories Grid */}
             {!searchQuery.trim() && (
-              <section className="space-y-3">
+              <section className="space-y-3.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#242336] dark:text-white">
                     {t.home.categoriesSection}
                   </h2>
                   <a
                     href={getCategoriesPath(lang, 'all')}
                     onClick={(e) => handleLinkClick(e, () => navigateTab('categories', 'all'))}
-                    className="text-xs font-semibold text-[#7957E8] dark:text-[#20C9C3] hover:underline min-h-[36px] inline-flex items-center"
+                    className="text-xs font-bold text-[#7652D6] dark:text-[#A78BFA] hover:underline min-h-[36px] inline-flex items-center"
                   >
                     {t.home.viewAll}
                   </a>
@@ -548,7 +645,7 @@ export default function App() {
                         onClick={(e) =>
                           handleLinkClick(e, () => navigateTab('categories', cat.id))
                         }
-                        className="group text-left rounded-2xl bg-white dark:bg-[#1D2942] border border-slate-200/90 dark:border-[#2F4164] shadow-[0_2px_10px_-2px_rgba(38,54,83,0.06)] hover:shadow-[0_8px_20px_-6px_rgba(121,87,232,0.16)] hover:border-[#7957E8]/50 dark:hover:border-[#20C9C3]/60 active:scale-[0.99] p-4 transition-all flex items-start gap-3.5"
+                        className="group text-left rounded-2xl bg-[#FFFFFF] dark:bg-[#1D1D24] border border-[#E5E7F0] dark:border-[#2D2D38] shadow-[0_2px_12px_-2px_rgba(36,35,54,0.05)] hover:shadow-[0_12px_28px_-8px_rgba(57,123,250,0.16)] hover:-translate-y-0.5 hover:border-[#397BFA]/55 dark:hover:border-[#60A5FA]/55 active:scale-[0.99] p-4 transition-all flex items-start gap-3.5"
                       >
                         <div
                           className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-105 ${cat.accentBg} ${cat.accentText} ${cat.darkAccentBg} ${cat.darkAccentText}`}
@@ -557,14 +654,14 @@ export default function App() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-[15px] font-bold text-[#263653] dark:text-white truncate">
+                            <h3 className="text-[15px] font-bold text-[#242336] dark:text-white truncate">
                               {cat.title[lang]}
                             </h3>
-                            <span className="text-xs font-mono text-slate-400 dark:text-slate-400 tabular-nums shrink-0">
+                            <span className="text-xs font-mono font-semibold text-[#626477] dark:text-[#C4C4D0] tabular-nums shrink-0">
                               {count}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-[#626477] dark:text-[#C4C4D0] mt-1 line-clamp-2 leading-relaxed">
                             {cat.description[lang]}
                           </p>
                         </div>
@@ -575,10 +672,10 @@ export default function App() {
               </section>
             )}
 
-            {/* 11. Popular Tools */}
+            {/* Popular Tools */}
             {!searchQuery.trim() && (
-              <section className="space-y-3">
-                <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+              <section className="space-y-3.5">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#242336] dark:text-white">
                   {t.home.popularSection}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -596,12 +693,12 @@ export default function App() {
               </section>
             )}
 
-            {/* 12. What's New Section */}
+            {/* What's New */}
             {!searchQuery.trim() && (
-              <section className="space-y-3">
+              <section className="space-y-3.5">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#7957E8] dark:text-[#F3B7FF]" />
-                  <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+                  <Sparkles className="w-4 h-4 text-[#B8327B] dark:text-[#F472B6]" />
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#242336] dark:text-white">
                     {t.home.whatsNewSection}
                   </h2>
                 </div>
@@ -620,27 +717,27 @@ export default function App() {
               </section>
             )}
 
-            {/* Helpful Home FAQ Section for Visitors & Search Clarity */}
+            {/* Home FAQs */}
             {!searchQuery.trim() && (
-              <section className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] shadow-[0_2px_10px_-2px_rgba(38,54,83,0.05)] p-5 sm:p-6 space-y-3.5">
+              <section className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] shadow-[0_2px_12px_-2px_rgba(36,35,54,0.04)] p-5 sm:p-6 space-y-4">
                 <div className="flex items-center gap-2">
-                  <HelpCircle className="w-4 h-4 text-[#7957E8] dark:text-[#20C9C3] shrink-0" />
-                  <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+                  <HelpCircle className="w-4 h-4 text-[#397BFA] dark:text-[#60A5FA] shrink-0" />
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#242336] dark:text-white">
                     {lang === 'es'
-                      ? 'Preguntas frecuentes sobre EVERYTOOL'
-                      : 'Frequently Asked Questions about EVERYTOOL'}
+                      ? 'Preguntas frecuentes sobre Zyvoria'
+                      : 'Frequently Asked Questions about Zyvoria'}
                   </h2>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
                   {HOME_FAQS.map((faq, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl bg-[#F7F8FC] dark:bg-[#131C2F] border border-slate-200/70 dark:border-[#2F4164] p-4 space-y-1.5"
+                      className="rounded-xl bg-[#F8F9FC] dark:bg-[#141419] border border-[#E5E7F0] dark:border-[#2D2D38] p-4 space-y-1.5"
                     >
-                      <h3 className="text-xs sm:text-sm font-bold text-[#263653] dark:text-white leading-snug">
+                      <h3 className="text-xs sm:text-sm font-bold text-[#242336] dark:text-white leading-snug">
                         {faq.q[lang]}
                       </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p className="text-xs text-[#626477] dark:text-[#C4C4D0] leading-relaxed">
                         {faq.a[lang]}
                       </p>
                     </div>
@@ -649,25 +746,26 @@ export default function App() {
               </section>
             )}
 
-            {/* Privacy Footer Strip + Non-intrusive AdMob slot */}
+            {/* Privacy Footer Strip + Non-intrusive Reserved AdSense Container */}
             <div className="space-y-4 pt-2">
-              <div className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] px-5 py-4 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
-                  <Shield className="w-4 h-4 text-[#20C9C3] shrink-0" />
+              <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] px-5 py-4 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 text-xs text-[#626477] dark:text-[#C4C4D0]">
+                  <Shield className="w-4 h-4 text-[#0F8C7E] dark:text-[#5EEAD4] shrink-0" />
                   <span>
                     {lang === 'es'
                       ? `${TOOLS.length} herramientas gratuitas · Procesamiento local en tu dispositivo`
                       : `${TOOLS.length} free tools · On-device local processing`}
                   </span>
                 </div>
-                <span className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
+                <span className="text-xs font-mono font-semibold text-[#626477] dark:text-[#C4C4D0] tabular-nums shrink-0">
                   {TOOLS.length} / {TOOLS.length}
                 </span>
               </div>
 
               <AdSlot
                 lang={lang}
-                enabled={adPrefs.allowDiscreetAds}
+                enabled={adPrefs.allowDiscreetAds && consent === 'accepted'}
+                consent={consent}
                 onOpenSettings={() => navigateTab('settings')}
               />
             </div>
@@ -675,23 +773,22 @@ export default function App() {
         ) : activeTab === 'categories' ? (
           <div className="space-y-6">
             <div>
-              <h1 className="text-2xl font-extrabold text-[#263653] dark:text-white">
+              <h1 className="text-2xl font-extrabold text-[#242336] dark:text-white">
                 {activeCategoryMeta ? activeCategoryMeta.title[lang] : t.categories.title}
               </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              <p className="text-sm text-[#626477] dark:text-[#C4C4D0] mt-1">
                 {activeCategoryMeta ? activeCategoryMeta.description[lang] : t.categories.subtitle}
               </p>
             </div>
 
-            {/* Category Filter Tabs (Crawlable Anchor Links) */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1">
               <a
                 href={getCategoriesPath(lang, 'all')}
                 onClick={(e) => handleLinkClick(e, () => selectCategory('all'))}
                 className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border inline-flex items-center transition-colors ${
                   selectedCategory === 'all'
-                    ? 'bg-[#7957E8] text-white border-[#7957E8]'
-                    : 'bg-white dark:bg-[#1D2942] border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                    ? 'bg-[#7652D6] text-white border-[#7652D6]'
+                    : 'bg-[#FFFFFF] dark:bg-[#1D1D24] border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0] hover:border-[#7652D6]/50'
                 }`}
               >
                 {t.categories.all} ({TOOLS.length})
@@ -703,8 +800,8 @@ export default function App() {
                   onClick={(e) => handleLinkClick(e, () => selectCategory(cat.id))}
                   className={`min-h-[42px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border inline-flex items-center transition-colors ${
                     selectedCategory === cat.id
-                      ? 'bg-[#7957E8] text-white border-[#7957E8]'
-                      : 'bg-white dark:bg-[#1D2942] border-slate-200 dark:border-[#2F4164] text-[#263653] dark:text-slate-200'
+                      ? 'bg-[#7652D6] text-white border-[#7652D6]'
+                      : 'bg-[#FFFFFF] dark:bg-[#1D1D24] border-[#E5E7F0] dark:border-[#2D2D38] text-[#242336] dark:text-[#C4C4D0] hover:border-[#7652D6]/50'
                   }`}
                 >
                   {cat.title[lang]}
@@ -727,16 +824,16 @@ export default function App() {
             </div>
 
             {selectedCategory !== 'all' && CATEGORY_GUIDES[selectedCategory] && (
-              <section className="rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-5 sm:p-6 space-y-3">
-                <h2 className="text-base sm:text-lg font-bold text-[#263653] dark:text-white">
+              <section className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-5 sm:p-6 space-y-3">
+                <h2 className="text-base sm:text-lg font-bold text-[#242336] dark:text-white">
                   {lang === 'es'
                     ? `Sobre ${activeCategoryMeta?.title.es}`
                     : `About ${activeCategoryMeta?.title.en}`}
                 </h2>
-                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-sm text-[#626477] dark:text-[#C4C4D0] leading-relaxed">
                   {CATEGORY_GUIDES[selectedCategory].intro[lang]}
                 </p>
-                <ul className="space-y-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                <ul className="space-y-1 text-xs sm:text-sm text-[#626477] dark:text-[#C4C4D0]">
                   {CATEGORY_GUIDES[selectedCategory].highlights[lang].map((item, idx) => (
                     <li key={idx}>• {item}</li>
                   ))}
@@ -747,25 +844,27 @@ export default function App() {
         ) : activeTab === 'favorites' ? (
           <div className="space-y-6">
             <div>
-              <h1 className="text-2xl font-extrabold text-[#263653] dark:text-white">
+              <h1 className="text-2xl font-extrabold text-[#242336] dark:text-white">
                 {t.favorites.title}
               </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              <p className="text-sm text-[#626477] dark:text-[#C4C4D0] mt-1">
                 {t.favorites.subtitle}
               </p>
             </div>
 
             {favoriteToolItems.length === 0 ? (
-              <div className="rounded-3xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-10 text-center space-y-3">
-                <Heart className="w-10 h-10 text-[#FF718B]/50 mx-auto" />
-                <h2 className="text-base font-bold">{t.favorites.emptyTitle}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              <div className="rounded-3xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-10 text-center space-y-3">
+                <Heart className="w-10 h-10 text-[#FF8066]/65 mx-auto" />
+                <h2 className="text-base font-bold text-[#242336] dark:text-white">
+                  {t.favorites.emptyTitle}
+                </h2>
+                <p className="text-xs text-[#626477] dark:text-[#C4C4D0] max-w-sm mx-auto">
                   {t.favorites.emptyDesc}
                 </p>
                 <a
                   href={getCategoriesPath(lang, 'all')}
                   onClick={(e) => handleLinkClick(e, () => navigateTab('categories', 'all'))}
-                  className="mt-2 min-h-[44px] px-5 rounded-xl bg-[#7957E8] hover:bg-[#6745D6] text-white text-sm font-semibold inline-flex items-center"
+                  className="mt-2 min-h-[44px] px-5 rounded-xl bg-[#7652D6] hover:bg-[#6542C4] text-white text-sm font-semibold inline-flex items-center transition-colors"
                 >
                   {t.favorites.browseTools}
                 </a>
@@ -789,10 +888,10 @@ export default function App() {
           <div className="max-w-3xl mx-auto space-y-6">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h1 className="text-2xl font-extrabold text-[#263653] dark:text-white">
+                <h1 className="text-2xl font-extrabold text-[#242336] dark:text-white">
                   {t.history.title}
                 </h1>
-                <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+                <p className="text-sm text-[#626477] dark:text-[#C4C4D0] mt-1">
                   {t.history.subtitle}
                 </p>
               </div>
@@ -800,7 +899,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={clearHistory}
-                  className="min-h-[40px] px-3.5 rounded-xl border border-slate-200 dark:border-[#2F4164] text-xs font-semibold text-[#FF718B] inline-flex items-center gap-1.5"
+                  className="min-h-[40px] px-3.5 rounded-xl border border-[#E5E7F0] dark:border-[#2D2D38] text-xs font-semibold text-[#D64A2E] dark:text-[#FF8066] hover:bg-[#FF8066]/10 inline-flex items-center gap-1.5 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{t.history.clearAll}</span>
@@ -808,16 +907,35 @@ export default function App() {
               )}
             </div>
 
+            {consent === 'essential-only' && (
+              <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-[#626477] dark:text-[#C4C4D0]">
+                  {lang === 'es'
+                    ? 'El historial local está en pausa porque elegiste "Solo esenciales".'
+                    : 'Local usage history is paused while "Essential only" privacy mode is active.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setConsentModalForced(true)}
+                  className="text-xs font-bold text-[#7652D6] dark:text-[#A78BFA] hover:underline"
+                >
+                  {lang === 'es' ? 'Preferencias de privacidad' : 'Privacy preferences'}
+                </button>
+              </div>
+            )}
+
             {history.length === 0 ? (
-              <div className="rounded-3xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-10 text-center space-y-2">
-                <Clock className="w-10 h-10 text-[#20C9C3]/60 mx-auto" />
-                <h2 className="text-base font-bold">{t.history.emptyTitle}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              <div className="rounded-3xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-10 text-center space-y-2">
+                <Clock className="w-10 h-10 text-[#0F8C7E]/65 dark:text-[#5EEAD4]/65 mx-auto" />
+                <h2 className="text-base font-bold text-[#242336] dark:text-white">
+                  {t.history.emptyTitle}
+                </h2>
+                <p className="text-xs text-[#626477] dark:text-[#C4C4D0] max-w-sm mx-auto">
                   {t.history.emptyDesc}
                 </p>
               </div>
             ) : (
-              <div className="rounded-2xl border border-slate-200 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] divide-y divide-slate-100 dark:divide-[#2F4164]">
+              <div className="rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] divide-y divide-[#E5E7F0]/70 dark:divide-[#2D2D38]">
                 {history.map((entry) => {
                   const tool = getToolById(entry.toolId);
                   if (!tool) return null;
@@ -827,28 +945,28 @@ export default function App() {
                       key={entry.id}
                       href={getToolPath(tool.id, lang)}
                       onClick={(e) => handleLinkClick(e, () => openTool(tool.id))}
-                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F7F8FC] dark:hover:bg-[#263653] transition-colors"
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F8F9FC] dark:hover:bg-[#272731] transition-colors"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                             cat
                               ? `${cat.accentBg} ${cat.accentText} ${cat.darkAccentBg} ${cat.darkAccentText}`
-                              : 'bg-[#7957E8]/12 text-[#7957E8]'
+                              : 'bg-[#7652D6]/12 text-[#7652D6] dark:bg-[#A78BFA]/15 dark:text-[#A78BFA]'
                           }`}
                         >
                           <ToolIcon name={tool.iconName} className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-[#263653] dark:text-white truncate">
+                          <p className="text-sm font-bold text-[#242336] dark:text-white truncate">
                             {tool.name[lang]}
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          <p className="text-xs text-[#626477] dark:text-[#C4C4D0] truncate">
                             {entry.actionSummary}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
+                      <span className="text-[11px] text-[#626477] dark:text-[#C4C4D0] tabular-nums shrink-0">
                         {new Date(entry.timestamp).toLocaleTimeString(
                           lang === 'es' ? 'es-ES' : 'en-US',
                           { hour: '2-digit', minute: '2-digit' }
@@ -860,10 +978,30 @@ export default function App() {
               </div>
             )}
           </div>
+        ) : activeTab === 'privacy' ||
+          activeTab === 'cookies' ||
+          activeTab === 'terms' ||
+          activeTab === 'about' ||
+          activeTab === 'contact' ||
+          activeTab === 'not-found' ? (
+          <Suspense
+            fallback={
+              <div className="max-w-3xl mx-auto rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-8 text-center text-sm text-[#626477] dark:text-[#C4C4D0]">
+                {t.common.processing}
+              </div>
+            }
+          >
+            <LegalPageView
+              tab={activeTab}
+              lang={lang}
+              onNavigateTab={navigateTab}
+              onOpenConsentPreferences={() => setConsentModalForced(true)}
+            />
+          </Suspense>
         ) : (
           <Suspense
             fallback={
-              <div className="max-w-3xl mx-auto rounded-2xl border border-slate-200/80 dark:border-[#2F4164] bg-white dark:bg-[#1D2942] p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+              <div className="max-w-3xl mx-auto rounded-2xl border border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] p-8 text-center text-sm text-[#626477] dark:text-[#C4C4D0]">
                 {t.common.processing}
               </div>
             }
@@ -873,20 +1011,140 @@ export default function App() {
               theme={theme}
               profile={profile}
               adPrefs={adPrefs}
+              consent={consent}
               onSetLang={switchLanguage}
               onSetTheme={setTheme}
               onSaveProfile={saveProfile}
               onUpdateAdPrefs={updateAdPrefs}
+              onOpenConsentPreferences={() => setConsentModalForced(true)}
               onClearLocalData={clearAllLocalData}
             />
           </Suspense>
         )}
       </main>
 
-      {/* Mobile Fixed Bottom Navigation Bar (5 destinations) */}
+      {/* Permanent Global Accessible Footer */}
+      <footer className="border-t border-[#E5E7F0] dark:border-[#2D2D38] bg-[#FFFFFF] dark:bg-[#1D1D24] pb-20 md:pb-8 pt-8 px-4 sm:px-6">
+        <div className="max-w-7xl mx-auto space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <div className="md:col-span-5 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <ZyvoriaLogo size={28} className="rounded-lg shrink-0" />
+                <span className="text-base font-extrabold tracking-tight font-display text-[#242336] dark:text-white">
+                  Zyvoria
+                </span>
+              </div>
+              <p className="text-xs text-[#626477] dark:text-[#C4C4D0] leading-relaxed max-w-md">
+                {lang === 'es'
+                  ? 'Tus herramientas digitales, todo en un solo lugar: 48 utilidades para documentos, PDF, imágenes, texto, cálculo y productividad directamente en tu navegador.'
+                  : 'Your digital tools, all in one place: 48 utilities for documents, PDF, images, text, math, and productivity running locally in your browser.'}
+              </p>
+              <p className="text-xs text-[#626477] dark:text-[#C4C4D0]">
+                {lang === 'es' ? 'Contacto:' : 'Contact:'}{' '}
+                <a
+                  href="mailto:rossed.art@gmail.com"
+                  className="font-semibold text-[#7652D6] dark:text-[#A78BFA] hover:underline"
+                >
+                  rossed.art@gmail.com
+                </a>
+              </p>
+            </div>
+
+            <div className="md:col-span-4 space-y-2">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#242336] dark:text-white">
+                {lang === 'es' ? 'Categorías' : 'Categories'}
+              </h2>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                {CATEGORIES.map((cat) => (
+                  <li key={cat.id}>
+                    <a
+                      href={getCategoriesPath(lang, cat.id)}
+                      onClick={(e) => handleLinkClick(e, () => navigateTab('categories', cat.id))}
+                      className="text-[#626477] dark:text-[#C4C4D0] hover:text-[#7652D6] dark:hover:text-[#A78BFA] transition-colors"
+                    >
+                      {cat.title[lang]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:col-span-3 space-y-2">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#242336] dark:text-white">
+                {lang === 'es' ? 'Información legal' : 'Legal & Info'}
+              </h2>
+              <ul className="space-y-1.5 text-xs">
+                {(
+                  [
+                    { id: 'about', label: lang === 'es' ? 'Acerca de Zyvoria' : 'About Zyvoria' },
+                    { id: 'contact', label: lang === 'es' ? 'Contacto' : 'Contact' },
+                    { id: 'privacy', label: lang === 'es' ? 'Política de privacidad' : 'Privacy Policy' },
+                    { id: 'cookies', label: lang === 'es' ? 'Política de cookies' : 'Cookie Policy' },
+                    { id: 'terms', label: lang === 'es' ? 'Condiciones de uso' : 'Terms of Use' },
+                  ] as const
+                ).map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={getTabPath(item.id, lang)}
+                      onClick={(e) => handleLinkClick(e, () => navigateTab(item.id))}
+                      className="text-[#626477] dark:text-[#C4C4D0] hover:text-[#7652D6] dark:hover:text-[#A78BFA] transition-colors"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setConsentModalForced(true)}
+                    className="text-[#7652D6] dark:text-[#A78BFA] font-semibold hover:underline text-left"
+                  >
+                    {lang === 'es' ? 'Preferencias de privacidad' : 'Privacy preferences'}
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-[#E5E7F0]/70 dark:border-[#2D2D38] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#626477] dark:text-[#C4C4D0]">
+            <span>
+              © {new Date().getFullYear()} Zyvoria · https://zyvoria.ai.studio/
+            </span>
+            <span>
+              {lang === 'es'
+                ? '48 herramientas digitales gratuitas · Sin registro'
+                : '48 free digital tools · No sign-up required'}
+            </span>
+          </div>
+        </div>
+      </footer>
+
+      <PrivacyConsentBanner
+        lang={lang}
+        visible={showConsentBanner}
+        onSelect={(choice) => {
+          setConsent(choice);
+          setConsentModalForced(false);
+          setConsentDismissed(true);
+        }}
+        onDismiss={() => {
+          setConsentDismissed(true);
+          setConsentModalForced(false);
+        }}
+        onOpenCookies={() => {
+          setConsentModalForced(false);
+          navigateTab('cookies');
+        }}
+        onOpenPrivacy={() => {
+          setConsentModalForced(false);
+          navigateTab('privacy');
+        }}
+      />
+
+      {/* Mobile Fixed Bottom Navigation Bar */}
       <nav
         aria-label="Primary Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#1D2942]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#2F4164] pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 dark:bg-[#1D1D24]/95 backdrop-blur-md border-t border-[#E5E7F0] dark:border-[#2D2D38] pb-safe"
       >
         <div className="grid grid-cols-5 h-16 items-center">
           {(
@@ -906,8 +1164,8 @@ export default function App() {
                 onClick={(e) => handleLinkClick(e, () => navigateTab(id))}
                 className={`h-full flex flex-col items-center justify-center gap-1 transition-colors ${
                   active
-                    ? 'text-[#7957E8] dark:text-[#20C9C3]'
-                    : 'text-slate-500 dark:text-slate-400'
+                    ? 'text-[#7652D6] dark:text-[#A78BFA]'
+                    : 'text-[#626477] dark:text-[#C4C4D0]'
                 }`}
               >
                 <Icon className={`w-5 h-5 ${active ? 'scale-105' : ''}`} />
