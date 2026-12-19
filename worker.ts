@@ -14,6 +14,16 @@ export default {
     const pathname = url.pathname;
     const siteOrigin = url.hostname === 'zyvoria.ai.studio' ? url.origin : CANONICAL_ORIGIN;
 
+    if (pathname === '/sitemap.xml/' || pathname === '/sitemap' || pathname === '/sitemap/') {
+      return Response.redirect(`${siteOrigin}/sitemap.xml`, 301);
+    }
+    if (pathname === '/robots.txt/') {
+      return Response.redirect(`${siteOrigin}/robots.txt`, 301);
+    }
+    if (pathname === '/ads.txt/') {
+      return Response.redirect(`${siteOrigin}/ads.txt`, 301);
+    }
+
     if (pathname === '/sitemap.xml') {
       const xml = buildSitemapXml(siteOrigin);
       return new Response(request.method === 'HEAD' ? null : xml, {
