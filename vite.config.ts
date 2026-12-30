@@ -97,7 +97,7 @@ function seoStaticRoutesPlugin(): Plugin {
         envUrl.includes('.workers.dev') ||
         envUrl.includes('localhost') ||
         envUrl.includes('127.0.0.1');
-      const rawOrigin = isNonProdEnvUrl ? 'https://zyvoria.ai.studio' : envUrl;
+      const rawOrigin = isNonProdEnvUrl ? 'https://zyvoria.app' : envUrl;
       const siteOrigin = rawOrigin.replace(/\/+$/, '');
 
       // 1. Pre-render every public indexable route into dist/<route>/index.html

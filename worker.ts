@@ -6,13 +6,16 @@ interface WorkerEnv {
   };
 }
 
-const CANONICAL_ORIGIN = 'https://zyvoria.ai.studio';
+const CANONICAL_ORIGIN = 'https://zyvoria.app';
 
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const pathname = url.pathname;
-    const siteOrigin = url.hostname === 'zyvoria.ai.studio' ? url.origin : CANONICAL_ORIGIN;
+    if (url.hostname === 'www.zyvoria.app') {
+      return Response.redirect(`${CANONICAL_ORIGIN}${pathname}${url.search}`, 301);
+    }
+    const siteOrigin = url.hostname === 'zyvoria.app' ? url.origin : CANONICAL_ORIGIN;
 
     if (pathname === '/sitemap.xml/' || pathname === '/sitemap' || pathname === '/sitemap/') {
       return Response.redirect(`${siteOrigin}/sitemap.xml`, 301);

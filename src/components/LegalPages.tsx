@@ -23,7 +23,7 @@ interface LegalPageViewProps {
 }
 
 const CONTACT_EMAIL = 'rossed.art@gmail.com';
-const SITE_URL = 'https://zyvoria.ai.studio/';
+const SITE_URL = 'https://zyvoria.app/';
 const LAST_UPDATED = {
   es: '17 de diciembre de 2026',
   en: 'December 17, 2026',
@@ -212,8 +212,8 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({
                   {isEs ? 'Infraestructura de alojamiento y entrega:' : 'Hosting & Edge Delivery:'}
                 </strong>{' '}
                 {isEs
-                  ? 'al abrir cualquier página de https://zyvoria.ai.studio/, los servidores de entrega reciben de forma automática metadatos estándar de conexión HTTP (dirección IP, navegador/User-Agent y ruta solicitada) necesarios para servir el sitio y protegerlo frente a abusos.'
-                  : 'when loading any page on https://zyvoria.ai.studio/, hosting and edge servers automatically process standard HTTP connection metadata (IP address, browser User-Agent, and requested path) required to deliver the site and prevent abuse.'}
+                  ? 'al abrir cualquier página de https://zyvoria.app/, los servidores de entrega reciben de forma automática metadatos estándar de conexión HTTP (dirección IP, navegador/User-Agent y ruta solicitada) necesarios para servir el sitio y protegerlo frente a abusos.'
+                  : 'when loading any page on https://zyvoria.app/, hosting and edge servers automatically process standard HTTP connection metadata (IP address, browser User-Agent, and requested path) required to deliver the site and prevent abuse.'}
               </li>
               <li>
                 <strong className="text-[#242336] dark:text-white">
@@ -333,8 +333,8 @@ export const LegalPageView: React.FC<LegalPageViewProps> = ({
             </h2>
             <p className="text-sm text-[#626477] dark:text-[#C4C4D0] leading-relaxed">
               {isEs
-                ? 'Zyvoria integra el script de verificación de Google AdSense (ca-pub-1164659683908154) y el archivo /ads.txt en https://zyvoria.ai.studio/ads.txt. Al cargar la página antes de recibir tu elección o cuando eliges "Solo esenciales", el sitio fija pauseAdRequests = 1 y requestNonPersonalizedAds = 1 en la cola de AdSense y mantiene desactivada la preferencia de anuncios discretos.'
-                : 'Zyvoria loads the Google AdSense verification tag (ca-pub-1164659683908154) and publishes https://zyvoria.ai.studio/ads.txt. On load prior to selection—or whenever "Essential only" is chosen—the site configures pauseAdRequests = 1 and requestNonPersonalizedAds = 1 on the AdSense queue and disables discreet ad slots.'}
+                ? 'Zyvoria integra el script de verificación de Google AdSense (ca-pub-1164659683908154) y el archivo /ads.txt en https://zyvoria.app/ads.txt. Al cargar la página antes de recibir tu elección o cuando eliges "Solo esenciales", el sitio fija pauseAdRequests = 1 y requestNonPersonalizedAds = 1 en la cola de AdSense y mantiene desactivada la preferencia de anuncios discretos.'
+                : 'Zyvoria loads the Google AdSense verification tag (ca-pub-1164659683908154) and publishes https://zyvoria.app/ads.txt. On load prior to selection—or whenever "Essential only" is chosen—the site configures pauseAdRequests = 1 and requestNonPersonalizedAds = 1 on the AdSense queue and disables discreet ad slots.'}
             </p>
             <p className="text-sm text-[#626477] dark:text-[#C4C4D0] leading-relaxed">
               {isEs

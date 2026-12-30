@@ -1108,7 +1108,7 @@ export default function App() {
 
           <div className="pt-4 border-t border-[#E5E7F0]/70 dark:border-[#2D2D38] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-[#626477] dark:text-[#C4C4D0]">
             <span>
-              © {new Date().getFullYear()} Zyvoria · https://zyvoria.ai.studio/
+              © {new Date().getFullYear()} Zyvoria · https://zyvoria.app/
             </span>
             <span>
               {lang === 'es'

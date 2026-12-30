@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zyvoria.ai.studio/sitemap.xml
+Sitemap: https://zyvoria.app/sitemap.xml

@@ -56,7 +56,7 @@ export const DigitalTools: React.FC<DigitalToolsProps> = ({ toolId, lang, onActi
   const [copied, setCopied] = useState(false);
 
   // QR Generator
-  const [qrText, setQrText] = useState('https://zyvoria.ai.studio');
+  const [qrText, setQrText] = useState('https://zyvoria.app');
   const [qrDark, setQrDark] = useState('#242336');
   const [qrPngUrl, setQrPngUrl] = useState<string>('');
   const [qrSvg, setQrSvg] = useState<string>('');

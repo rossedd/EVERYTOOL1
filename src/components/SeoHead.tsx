@@ -34,7 +34,7 @@ function upsertLink(rel: string, href: string, hreflang?: string): void {
   el.setAttribute('href', href);
 }
 
-const PUBLIC_SITE_ORIGIN = 'https://zyvoria.ai.studio';
+const PUBLIC_SITE_ORIGIN = 'https://zyvoria.app';
 
 export const SeoHead: React.FC<SeoHeadProps> = ({ lang, tab, category, toolId }) => {
   useEffect(() => {
